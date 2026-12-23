@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pescador de Ilusiones — Reproductor Único</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: transparent;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #333333;
+      padding: 8px;
+    }
+
+    .disco-card {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: #e8ebff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(31, 36, 64, 0.08);
+    }
+
+    /* BLOQUE A: Cabecera con 4 flex hijas */
+    .disco-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #c9cff2;
+    }
+
+    /* Hija 1: Tapa */
+    .header-cover {
+      flex: 0 0 auto;
+    }
+
+    .disco-cover {
+      display: block;
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 6px;
+      background-color: #dee2ff;
+    }
+
+    /* Hija 2: Título del disco y año */
+    .header-album {
+      flex: 0 1 190px;
+      min-width: 140px;
+      line-height: 1.35;
+    }
+
+    .disco-title {
+      font-size: 1.08rem;
+      font-weight: bold;
+      color: #222640;
+    }
+
+    .disco-year {
+      font-size: 0.84rem;
+      color: #555a7a;
+      margin-top: 3px;
+    }
+
+    /* Hija 3: Intérpretes (central y flexible) */
+    .header-performers {
+      flex: 1 1 200px;
+      min-width: 160px;
+      line-height: 1.4;
+      padding-left: 12px;
+      border-left: 1px solid #c9cff2;
+    }
+
+    .disco-artist {
+      font-size: 0.94rem;
+      font-weight: bold;
+      color: #222640;
+    }
+
+    .disco-sub {
+      font-size: 0.78rem;
+      color: #4f5470;
+      margin-top: 2px;
+    }
+
+    /* Hija 4: Cuadrícula 2x2 de plataformas */
+    .disco-platforms {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      align-items: center;
+      justify-items: center;
+      gap: 10px 14px;
+      background-color: #dee2ff;
+      padding: 10px 14px;
+      border-radius: 6px;
+    }
+
+    .disco-platforms a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.9;
+      transition: opacity 0.15s ease;
+    }
+
+    .disco-platforms a:hover {
+      opacity: 1;
+    }
+
+    /* BLOQUE B: Visor único compacto + Botón grande sincronizado */
+    .player-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 16px 0;
+      background-color: #dee2ff;
+      padding: 12px;
+      border-radius: 6px;
+    }
+
+    .player-frame-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 16 / 9;
+      background-color: #1f2440;
+      border-radius: 6px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .player-frame-wrap iframe,
+    .player-frame-wrap #yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .now-playing {
+      flex: 1 1 220px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .np-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #555a7a;
+      font-weight: bold;
+    }
+
+    .np-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #222640;
+    }
+
+    .main-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 58px;
+      height: 58px;
+      border: none;
+      border-radius: 50%;
+      background-color: #6b76b5;
+      color: #ffffff;
+      font-size: 1.45rem;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(31, 36, 64, 0.18);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .main-play-btn:hover {
+      background-color: #5560a3;
+    }
+
+    .main-play-btn:active {
+      transform: scale(0.94);
+    }
+
+    .main-play-btn.is-playing {
+      background-color: #3f4880;
+    }
+
+    /* BLOQUE C: Lista de temas */
+    .track-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 8px;
+    }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: #dee2ff;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .track-row:hover {
+      background-color: #d4daff;
+    }
+
+    .track-row.is-active {
+      background-color: #cdd4ff;
+      border-color: #6b76b5;
+    }
+
+    .track-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .track-num {
+      font-size: 0.78rem;
+      color: #555a7a;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .track-name {
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .track-duration {
+      font-size: 0.76rem;
+      color: #555a7a;
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background-color: #6b76b5;
+      color: #ffffff;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .play-btn:hover {
+      background-color: #5560a3;
+    }
+
+    .play-btn:active {
+      transform: scale(0.95);
+    }
+
+    .track-row.is-active .play-btn {
+      background-color: #3f4880;
+    }
+
+    @media (max-width: 640px) {
+      .header-performers {
+        border-left: none;
+        padding-left: 0;
+        flex: 1 1 100%;
+      }
+      .disco-platforms {
+        width: 100%;
+        grid-template-columns: repeat(4, auto);
+        justify-content: space-around;
+      }
+      .player-frame-wrap {
+        max-width: 100%;
+      }
+      .track-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="disco-card">
+
+    <!-- BLOQUE A: Cabecera con 4 flex hijas -->
+    <header class="disco-header">
+
+      <!-- Hija 1: Tapa -->
+      <div class="header-cover">
+        <img
+          class="disco-cover"
+          src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXd_5w2FwDaJ1Q96b45KRksuI3AC7SjaL-ZAgKJ-RLGm6VMzlm0FZI8XkWHbqmV1walascKljxVczC6KTHGSe8DbU78PJVD4LNQpG6PTn9uN6B0snBaRSs34Z7v6bGI1ibJ4JB5UhQ?key=HNMGbuEg5IGBFfqaE7WP_Omv"
+          alt="Pescador de Ilusiones">
+      </div>
+
+      <!-- Hija 2: Título del disco y año -->
+      <div class="header-album">
+        <div class="disco-title">Pescador de Ilusiones</div>
+        <div class="disco-year">2022</div>
+      </div>
+
+      <!-- Hija 3: Intérpretes (central y flexible) -->
+      <div class="header-performers">
+        <div class="disco-artist">Laura Albarracín</div>
+        <div class="disco-sub">Docente EMPA &ndash; Canto<br>Nacho Abad, Piano</div>
+      </div>
+
+      <!-- Hija 4: Cuadrícula 2x2 de plataformas -->
+      <nav class="disco-platforms" aria-label="Escuchar en otras plataformas">
+        <a rel="noopener noreferrer" href="https://youtube.com/playlist?list=OLAK5uy_mSCk6VCsCWSE2ynniVbegGuwla0H648zA&amp;si=SvkjTeu43qoangz7" target="_blank" title="YouTube">
+          <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1298/imagen_incrustada1.png" alt="YouTube" width="28" height="28">
+        </a>
+        <a rel="noopener noreferrer" href="https://open.spotify.com/intl-es/album/7x3PM4tBMYWckTkzXLUJhb?si=XnWTMft8TW-1ljpKi_jkag" target="_blank" title="Spotify">
+          <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1296/imagen_incrustada1.png" alt="Spotify" width="24" height="24">
+        </a>
+        <a rel="noopener noreferrer" href="https://music.apple.com/ar/album/pescador-de-sue%C3%B1os-feat-nacho-abad-nicol%C3%A1s-mu-s%C3%A1nchez/1626338212" target="_blank" title="Apple Music">
+          <img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXeQG9BCQ21q_BqFqYBppVwEvURZP_TXvku0vAZSebfuwJ6dn9dye0i5ekr1jn8d5dVK3GyOJL8p0HTPUB5O7RQoVRCkn5ZoVwRibaJlqXffwVBR-rWCBNb6MXUaZncYuKj_Z0UKhw?key=7K4W5bR7fHGHLwDbBtmwiXgw" alt="Apple Music" width="58" height="14">
+        </a>
+        <a rel="noopener noreferrer" href="https://www.deezer.com/en/album/322289167" target="_blank" title="Deezer">
+          <img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXc5fwHJ2n1UvHsJWvN4ZKjwysiEkctcMaA-ms0qU3WX5dn-LyzQ1osqdbSGfKDtJps1ZcxOFyQ4gtiZvlqs4y06xB4XuERCxi2OW-OFMda_xcQTQaNpxqS5NMax4XQCtFqYigyl?key=7K4W5bR7fHGHLwDbBtmwiXgw" alt="Deezer" width="60" height="16">
+        </a>
+      </nav>
+
+    </header>
+
+    <!-- BLOQUE B: Visor único compacto + Botón grande sincronizado -->
+    <section class="player-stage" aria-label="Reproductor único">
+      <div class="player-frame-wrap">
+        <div id="yt-player"></div>
+      </div>
+      <div class="now-playing">
+        <span class="np-label">Seleccionado</span>
+        <span class="np-title" id="np-title">01 &middot; Pescador de Sueños (04:13)</span>
+        <button type="button" id="main-play-btn" class="main-play-btn" aria-label="Reproducir" title="Reproducir">&#9654;</button>
+      </div>
+    </section>
+
+    <!-- BLOQUE C: Lista de temas (renderizada dinámicamente) -->
+    <section class="track-list" id="track-list" aria-label="Lista de temas"></section>
+
+  </main>
+
+  <script>
+    const TRACKS = [
+      { num: "01", title: "Pescador de Sueños", duration: "04:13", id: "YIsso7dyQeA" },
+      { num: "02", title: "Dónde quedó mi corazón", duration: "02:06", id: "Fh8eHJcHD2o" },
+      { num: "03", title: "Añatuya es un lugar", duration: "02:33", id: "Ms8w_qF9Kt8" },
+      { num: "04", title: "Vidala y vida", duration: "03:48", id: "7lDIMbw-MOs" },
+      { num: "05", title: "Taipero Poriajhu", duration: "02:42", id: "6DzNwteTwZM" },
+      { num: "06", title: "Huaynito del corazón", duration: "03:42", id: "dWyZTuKA288" },
+      { num: "07", title: "Zamba del Vuelo", duration: "02:42", id: "ZFrvDKILKW4" }
+    ];
+
+    const listEl = document.getElementById("track-list");
+    const npTitleEl = document.getElementById("np-title");
+    const mainPlayBtn = document.getElementById("main-play-btn");
+
+    const ICON_PLAY = "▶";
+    const ICON_PAUSE = "❚❚";
+
+    let player = null;
+    let playerReady = false;
+    let activeIndex = 0;
+    let isPlaying = false;
+
+    function renderTrackList() {
+      listEl.innerHTML = "";
+      TRACKS.forEach((track, idx) => {
+        const row = document.createElement("div");
+        row.className = "track-row" + (idx === activeIndex ? " is-active" : "");
+        row.dataset.index = idx;
+
+        row.innerHTML = `
+          <div class="track-left">
+            <span class="track-num">${track.num}</span>
+            <span class="track-name" title="${track.title}">${track.title}</span>
+          </div>
+          <div class="track-right">
+            <span class="track-duration">${track.duration}</span>
+            <button type="button" class="play-btn" aria-label="Reproducir ${track.title}" title="Reproducir ${track.title}">${ICON_PLAY}</button>
+          </div>
+        `;
+
+        const btn = row.querySelector(".play-btn");
+        btn.addEventListener("click", () => handleTrackButton(idx));
+        listEl.appendChild(row);
+      });
+    }
+
+    function syncButtonsUI() {
+      mainPlayBtn.textContent = isPlaying ? ICON_PAUSE : ICON_PLAY;
+      mainPlayBtn.classList.toggle("is-playing", isPlaying);
+      mainPlayBtn.setAttribute("aria-label", isPlaying ? "Pausar" : "Reproducir");
+      mainPlayBtn.title = isPlaying ? "Pausar" : "Reproducir";
+
+      document.querySelectorAll(".track-row").forEach((row, i) => {
+        const active = i === activeIndex;
+        row.classList.toggle("is-active", active);
+        const btn = row.querySelector(".play-btn");
+        const title = TRACKS[i].title;
+        if (active && isPlaying) {
+          btn.textContent = ICON_PAUSE;
+          btn.setAttribute("aria-label", `Pausar ${title}`);
+          btn.title = `Pausar ${title}`;
+        } else {
+          btn.textContent = ICON_PLAY;
+          btn.setAttribute("aria-label", `Reproducir ${title}`);
+          btn.title = `Reproducir ${title}`;
+        }
+      });
+    }
+
+    function setActiveTrackInfo(idx) {
+      activeIndex = idx;
+      const track = TRACKS[idx];
+      npTitleEl.textContent = `${track.num} · ${track.title} (${track.duration})`;
+    }
+
+    function togglePlayPause() {
+      if (!player || !playerReady) return;
+      if (isPlaying) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+      }
+    }
+
+    function handleTrackButton(idx) {
+      if (idx === activeIndex && player && playerReady) {
+        togglePlayPause();
+        return;
+      }
+      setActiveTrackInfo(idx);
+      if (player && playerReady) {
+        player.loadVideoById({ videoId: TRACKS[idx].id, startSeconds: 0 });
+      }
+      syncButtonsUI();
+    }
+
+    mainPlayBtn.addEventListener("click", togglePlayPause);
+
+    function loadYouTubeAPI() {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player("yt-player", {
+        videoId: TRACKS[0].id,
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            playerReady = true;
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+            } else if (
+              event.data === YT.PlayerState.PAUSED ||
+              event.data === YT.PlayerState.ENDED
+            ) {
+              isPlaying = false;
+            }
+            syncButtonsUI();
+          }
+        }
+      });
+    };
+
+    renderTrackList();
+    syncButtonsUI();
+    loadYouTubeAPI();
+  </script>
+</body>
+</html>
