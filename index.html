@@ -149,6 +149,62 @@
       border: 0;
     }
 
+    /* Fachada liviana con miniatura de YouTube */
+    .yt-facade {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #1f2440;
+      border: none;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .yt-facade img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .yt-facade:hover img {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    .yt-facade-play {
+      position: relative;
+      z-index: 3;
+      width: 52px;
+      height: 36px;
+      border-radius: 8px;
+      background-color: rgba(31, 36, 64, 0.85);
+      color: #ffffff;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .yt-facade:hover .yt-facade-play {
+      background-color: #6b76b5;
+      transform: scale(1.08);
+    }
+
+    .yt-facade.is-hidden {
+      display: none;
+    }
+
     .now-playing {
       flex: 1 1 220px;
       min-width: 0;
@@ -365,6 +421,11 @@
     <section class="player-stage" aria-label="Reproductor único">
       <div class="player-frame-wrap">
         <div id="yt-player"></div>
+        <!-- Fachada inicial liviana con la miniatura del tema -->
+        <button type="button" id="yt-facade" class="yt-facade" aria-label="Cargar y reproducir tema">
+          <img id="yt-facade-img" src="https://i.ytimg.com/vi/YIsso7dyQeA/hqdefault.jpg" alt="Vista previa del tema">
+          <span class="yt-facade-play">&#9654;</span>
+        </button>
       </div>
       <div class="now-playing">
         <span class="np-label">Seleccionado</span>
@@ -392,6 +453,8 @@
     const listEl = document.getElementById("track-list");
     const npTitleEl = document.getElementById("np-title");
     const mainPlayBtn = document.getElementById("main-play-btn");
+    const ytFacade = document.getElementById("yt-facade");
+    const ytFacadeImg = document.getElementById("yt-facade-img");
 
     const ICON_PLAY = "▶";
     const ICON_PAUSE = "❚❚";
@@ -403,6 +466,12 @@
     let pendingPlayIndex = null;
     let activeIndex = 0;
     let isPlaying = false;
+
+    function updateFacadeThumbnail(idx) {
+      if (ytFacadeImg && TRACKS[idx]) {
+        ytFacadeImg.src = `https://i.ytimg.com/vi/${TRACKS[idx].id}/hqdefault.jpg`;
+      }
+    }
 
     function renderTrackList() {
       listEl.innerHTML = "";
@@ -462,8 +531,10 @@
     function requestPlay(idx) {
       activeIndex = idx;
       setActiveTrackInfo(idx);
+      updateFacadeThumbnail(idx);
 
       if (player && playerReady) {
+        ytFacade.classList.add("is-hidden");
         player.loadVideoById({ videoId: TRACKS[idx].id, startSeconds: 0 });
         syncButtonsUI();
         return;
@@ -504,6 +575,7 @@
     }
 
     mainPlayBtn.addEventListener("click", togglePlayPause);
+    ytFacade.addEventListener("click", () => requestPlay(activeIndex));
 
     function loadYouTubeAPI() {
       const tag = document.createElement("script");
@@ -524,6 +596,7 @@
         events: {
           onReady: (event) => {
             playerReady = true;
+            ytFacade.classList.add("is-hidden");
             mainPlayBtn.classList.remove("is-loading");
             setActiveTrackInfo(startIdx);
             syncButtonsUI();
