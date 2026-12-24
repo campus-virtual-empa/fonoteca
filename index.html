@@ -94,7 +94,6 @@
       border-bottom: 1px solid #c9cff2;
     }
 
-    /* Zona izquierda: Tapa */
     .header-cover {
       flex: 0 0 auto;
     }
@@ -109,7 +108,6 @@
       box-shadow: 0 2px 6px rgba(31, 36, 64, 0.1);
     }
 
-    /* Zona derecha: Info superior + Intérpretes + Barra inferior */
     .header-main {
       flex: 1 1 auto;
       min-width: 0;
@@ -164,7 +162,6 @@
       margin-top: 2px;
     }
 
-    /* Enlaces institucionales y plataformas (Escritorio: cuadrícula 2x2) */
     .header-actions {
       flex: 0 0 auto;
       display: flex;
@@ -230,7 +227,6 @@
       object-fit: contain;
     }
 
-    /* Fila de roles/intérpretes compacta */
     .header-performers {
       display: flex;
       flex-direction: column;
@@ -295,7 +291,7 @@
       font-style: italic;
     }
 
-    /* BLOQUE B: Visor único compacto + Botón grande sincronizado */
+    /* BLOQUE B: Visor nativo único + datos del tema seleccionado */
     .player-stage {
       display: flex;
       flex-wrap: wrap;
@@ -311,7 +307,7 @@
     .player-frame-wrap {
       position: relative;
       width: 100%;
-      max-width: 280px;
+      max-width: 300px;
       aspect-ratio: 16 / 9;
       background-color: #1f2440;
       border-radius: 6px;
@@ -347,57 +343,35 @@
     }
 
     .np-title {
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: bold;
       color: #222640;
+      font-variant-numeric: tabular-nums;
     }
 
     .np-authors {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: #4f5470;
-      margin-bottom: 2px;
     }
 
-    .main-play-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 58px;
-      height: 58px;
-      border: none;
-      border-radius: 50%;
-      background-color: #6b76b5;
-      color: #ffffff;
-      font-size: 1.45rem;
-      line-height: 1;
-      cursor: pointer;
-      box-shadow: 0 3px 8px rgba(31, 36, 64, 0.18);
-      transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .main-play-btn:hover {
-      background-color: #5560a3;
-    }
-
-    .main-play-btn:active {
-      transform: scale(0.94);
-    }
-
-    .main-play-btn.is-playing {
-      background-color: #3f4880;
-    }
-
-    .main-play-btn.is-loading {
-      opacity: 0.7;
-      cursor: wait;
-    }
-
-    /* BLOQUE C: Lista de temas con arreglo anti-desborde móvil */
+    /* BLOQUE C: Lista de temas (difuminada sin botones hasta el primer Play) */
     .track-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 8px;
       width: 100%;
+      transition: opacity 0.45s ease, filter 0.45s ease;
+    }
+
+    .track-list.is-locked {
+      opacity: 0.58;
+      filter: saturate(0.35);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .track-list.is-locked .play-btn {
+      display: none;
     }
 
     .track-row {
@@ -412,10 +386,10 @@
       border-radius: 6px;
       border: 1px solid transparent;
       overflow: hidden;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .track-row:hover {
+    .track-list:not(.is-locked) .track-row:hover {
       background-color: #d4daff;
     }
 
@@ -475,6 +449,8 @@
       font-size: 0.74rem;
       color: #555a7a;
       flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .play-btn {
@@ -491,7 +467,7 @@
       font-size: 0.85rem;
       line-height: 1;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.25s ease;
     }
 
     .play-btn:hover {
@@ -536,7 +512,6 @@
       overflow: hidden;
     }
 
-    /* Pop-up de Créditos y Ficha: más grande y en lila pastel suave */
     .modal-card--ficha {
       width: min(92vw, 560px);
       background-color: #f5f0fa;
@@ -752,7 +727,7 @@
         </div>
       </header>
 
-      <!-- BLOQUE B: Visor único compacto + Botón grande sincronizado -->
+      <!-- BLOQUE B: Visor único nativo + info del tema seleccionado -->
       <section class="player-stage" aria-label="Reproductor único">
         <div class="player-frame-wrap">
           <div id="yt-player"></div>
@@ -761,12 +736,11 @@
           <span class="np-label">Seleccionado</span>
           <span class="np-title" id="np-title"></span>
           <span class="np-authors" id="np-authors"></span>
-          <button type="button" id="main-play-btn" class="main-play-btn" aria-label="Reproducir" title="Reproducir">&#9654;</button>
         </div>
       </section>
 
-      <!-- BLOQUE C: Lista de temas -->
-      <section class="track-list" id="track-list" aria-label="Lista de temas"></section>
+      <!-- BLOQUE C: Lista de temas (difuminada sin botones hasta el primer Play) -->
+      <section class="track-list is-locked" id="track-list" aria-label="Lista de temas"></section>
     </div>
   </main>
 
@@ -810,20 +784,19 @@
     const listEl = document.getElementById("track-list");
     const npTitleEl = document.getElementById("np-title");
     const npAuthorsEl = document.getElementById("np-authors");
-    const mainPlayBtn = document.getElementById("main-play-btn");
 
     const ICON_PLAY = "▶";
     const ICON_PAUSE = "❚❚";
-    const ICON_LOADING = "⏳";
 
     let TRACKS = [];
     let appConfig = {};
     let player = null;
     let playerReady = false;
     let apiLoading = false;
-    let pendingPlayIndex = null;
     let activeIndex = 0;
     let isPlaying = false;
+    let listUnlocked = false;
+    let progressTimer = null;
 
     function getDiscoId() {
       const params = new URLSearchParams(window.location.search);
@@ -840,6 +813,42 @@
 
     function replaceDashesWithDots(str) {
       return String(str || "").replace(/\s*[—–]\s*/g, " · ");
+    }
+
+    /* -------- Reloj progresivo en tiempo real (desde 00:00) -------- */
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function updateLiveTime() {
+      if (!player || !playerReady || !TRACKS[activeIndex]) return;
+      const current = player.getCurrentTime();
+      const track = TRACKS[activeIndex];
+      const label = formatTime(current);
+
+      npTitleEl.textContent = `${track.num} · ${track.title} (${label})`;
+
+      const activeRow = listEl.querySelector(`.track-row[data-index="${activeIndex}"]`);
+      if (activeRow) {
+        const durEl = activeRow.querySelector(".track-duration");
+        if (durEl) durEl.textContent = label;
+      }
+    }
+
+    function startProgressTimer() {
+      stopProgressTimer();
+      updateLiveTime();
+      progressTimer = setInterval(updateLiveTime, 500);
+    }
+
+    function stopProgressTimer() {
+      if (progressTimer) {
+        clearInterval(progressTimer);
+        progressTimer = null;
+      }
     }
 
     /* -------- Modales -------- */
@@ -1060,14 +1069,13 @@
       });
     }
 
-    function syncButtonsUI() {
-      if (!mainPlayBtn.classList.contains("is-loading")) {
-        mainPlayBtn.textContent = isPlaying ? ICON_PAUSE : ICON_PLAY;
-        mainPlayBtn.classList.toggle("is-playing", isPlaying);
-        mainPlayBtn.setAttribute("aria-label", isPlaying ? "Pausar" : "Reproducir");
-        mainPlayBtn.title = isPlaying ? "Pausar" : "Reproducir";
-      }
+    function unlockTrackList() {
+      if (listUnlocked) return;
+      listUnlocked = true;
+      listEl.classList.remove("is-locked");
+    }
 
+    function syncButtonsUI() {
       document.querySelectorAll(".track-row").forEach((row, i) => {
         const active = i === activeIndex;
         row.classList.toggle("is-active", active);
@@ -1082,6 +1090,11 @@
           btn.setAttribute("aria-label", `Reproducir ${title}`);
           btn.title = `Reproducir ${title}`;
         }
+
+        const durEl = row.querySelector(".track-duration");
+        if (durEl && !active) {
+          durEl.textContent = TRACKS[i] ? TRACKS[i].duration : "";
+        }
       });
     }
 
@@ -1091,49 +1104,39 @@
       if (!track) return;
       npTitleEl.textContent = `${track.num} · ${track.title} (${track.duration})`;
       npAuthorsEl.textContent = track.authors;
-    }
-
-    function requestPlay(idx) {
-      activeIndex = idx;
-      setActiveTrackInfo(idx);
-
-      if (player && playerReady) {
-        player.loadVideoById({ videoId: TRACKS[idx].id, startSeconds: 0 });
-        syncButtonsUI();
-        return;
+      const activeRow = listEl.querySelector(`.track-row[data-index="${idx}"]`);
+      if (activeRow) {
+        const durEl = activeRow.querySelector(".track-duration");
+        if (durEl) durEl.textContent = track.duration;
       }
-
-      pendingPlayIndex = idx;
-      npTitleEl.textContent = "Cargando audio...";
-      npAuthorsEl.textContent = "";
-      mainPlayBtn.textContent = ICON_LOADING;
-      mainPlayBtn.classList.add("is-loading");
-
-      if (!apiLoading) {
-        apiLoading = true;
-        loadYouTubeAPI();
-      }
-    }
-
-    function togglePlayPause() {
-      if (!TRACKS.length) return;
-      if (!player || !playerReady) {
-        requestPlay(activeIndex);
-        return;
-      }
-      if (isPlaying) player.pauseVideo();
-      else player.playVideo();
     }
 
     function handleTrackButton(idx) {
-      if (idx === activeIndex && player && playerReady) {
-        togglePlayPause();
+      if (!player || !playerReady) return;
+      if (idx === activeIndex) {
+        if (isPlaying) player.pauseVideo();
+        else player.playVideo();
         return;
       }
-      requestPlay(idx);
+      stopProgressTimer();
+      activeIndex = idx;
+      setActiveTrackInfo(idx);
+      player.loadVideoById({ videoId: TRACKS[idx].id, startSeconds: 0 });
+      syncButtonsUI();
     }
 
-    mainPlayBtn.addEventListener("click", togglePlayPause);
+    function playNextTrack() {
+      const nextIdx = activeIndex + 1;
+      if (nextIdx < TRACKS.length) {
+        activeIndex = nextIdx;
+        setActiveTrackInfo(nextIdx);
+        player.loadVideoById({ videoId: TRACKS[nextIdx].id, startSeconds: 0 });
+        syncButtonsUI();
+      } else {
+        setActiveTrackInfo(activeIndex);
+        syncButtonsUI();
+      }
+    }
 
     function loadYouTubeAPI() {
       const tag = document.createElement("script");
@@ -1142,29 +1145,34 @@
     }
 
     window.onYouTubeIframeAPIReady = function () {
-      const startIdx = pendingPlayIndex !== null ? pendingPlayIndex : activeIndex;
       player = new YT.Player("yt-player", {
-        videoId: TRACKS[startIdx].id,
+        videoId: TRACKS[activeIndex].id,
         playerVars: {
           rel: 0,
           modestbranding: 1,
           playsinline: 1,
-          autoplay: pendingPlayIndex !== null ? 1 : 0
+          autoplay: 0
         },
         events: {
-          onReady: (event) => {
+          onReady: () => {
             playerReady = true;
-            mainPlayBtn.classList.remove("is-loading");
-            setActiveTrackInfo(startIdx);
+            setActiveTrackInfo(activeIndex);
             syncButtonsUI();
-            if (pendingPlayIndex !== null) {
-              event.target.playVideo();
-              pendingPlayIndex = null;
-            }
           },
           onStateChange: (event) => {
-            if (event.data === YT.PlayerState.PLAYING) isPlaying = true;
-            else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) isPlaying = false;
+            if (event.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              unlockTrackList();
+              startProgressTimer();
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              isPlaying = false;
+              stopProgressTimer();
+            } else if (event.data === YT.PlayerState.ENDED) {
+              isPlaying = false;
+              stopProgressTimer();
+              playNextTrack();
+              return;
+            }
             syncButtonsUI();
           }
         }
