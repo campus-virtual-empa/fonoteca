@@ -57,6 +57,11 @@
       margin-bottom: 14px;
     }
 
+    .section-card--auth {
+      background-color: #f5f0fa;
+      border-color: #d5c5e3;
+    }
+
     .section-title {
       display: flex;
       align-items: center;
@@ -68,6 +73,11 @@
       margin-bottom: 12px;
       padding-bottom: 6px;
       border-bottom: 1px solid #e8ebff;
+    }
+
+    .section-card--auth .section-title {
+      color: #5d5068;
+      border-bottom-color: #e2d6ee;
     }
 
     .grid-2 {
@@ -102,6 +112,7 @@
     input[type="text"],
     input[type="url"],
     input[type="number"],
+    input[type="password"],
     select,
     textarea {
       width: 100%;
@@ -129,10 +140,11 @@
       line-height: 1.45;
     }
 
-    .cover-preview-row {
+    .cover-preview-row,
+    .auth-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .cover-preview {
@@ -226,6 +238,7 @@
       border: 1px solid #d5c5e3;
       font-size: 0.78rem;
       padding: 5px 10px;
+      white-space: nowrap;
     }
 
     .btn-soft:hover {
@@ -379,6 +392,19 @@ Texto opcional de pie de ficha."></textarea>
         </div>
       </section>
 
+      <!-- 6. Autorización administrativa -->
+      <section class="section-card section-card--auth">
+        <div class="section-title">6. Clave administrativa</div>
+        <div class="field">
+          <label for="admin-token">Clave de autorización *</label>
+          <div class="auth-row">
+            <input type="password" id="admin-token" autocomplete="off" placeholder="Ingresá la clave para guardar en Sheets" required>
+            <button type="button" class="btn btn-soft" id="toggle-token">Mostrar</button>
+          </div>
+        </div>
+        <p class="hint">Se valida en Google Apps Script antes de crear el disco. No se guarda en el navegador.</p>
+      </section>
+
       <div class="submit-bar">
         <button type="button" class="btn btn-soft" id="btn-reset">Limpiar formulario</button>
         <button type="submit" class="btn btn-primary" id="btn-submit">Guardar disco en Sheets</button>
@@ -398,6 +424,8 @@ Texto opcional de pie de ficha."></textarea>
     const interpretesContainer = document.getElementById("interpretes-container");
     const tracksContainer = document.getElementById("tracks-container");
     const enlacesContainer = document.getElementById("enlaces-container");
+    const tokenInput = document.getElementById("admin-token");
+    const toggleTokenBtn = document.getElementById("toggle-token");
     const statusBox = document.getElementById("status-box");
     const btnSubmit = document.getElementById("btn-submit");
 
@@ -411,6 +439,12 @@ Texto opcional de pie de ficha."></textarea>
 
     tapaInput.addEventListener("input", () => {
       coverPreview.src = tapaInput.value.trim();
+    });
+
+    toggleTokenBtn.addEventListener("click", () => {
+      const isPass = tokenInput.type === "password";
+      tokenInput.type = isPass ? "text" : "password";
+      toggleTokenBtn.textContent = isPass ? "Ocultar" : "Mostrar";
     });
 
     function addInterpreteRow(data = {}) {
@@ -546,7 +580,9 @@ Texto opcional de pie de ficha."></textarea>
     }
 
     document.getElementById("btn-reset").addEventListener("click", () => {
+      const savedToken = tokenInput.value;
       form.reset();
+      tokenInput.value = savedToken;
       coverPreview.src = "";
       statusBox.className = "status-box";
       initDefaultRows();
@@ -584,6 +620,7 @@ Texto opcional de pie de ficha."></textarea>
 
       return {
         action: "saveDisco",
+        token: tokenInput.value.trim(),
         disco: {
           titulo: document.getElementById("disco-titulo").value.trim(),
           anio: document.getElementById("disco-anio").value.trim(),
@@ -606,6 +643,11 @@ Texto opcional de pie de ficha."></textarea>
       const payload = buildPayload();
       if (!payload.disco.titulo) {
         showStatus(false, "Completá el Título del disco.");
+        return;
+      }
+      if (!payload.token) {
+        showStatus(false, "Ingresá la clave administrativa.");
+        tokenInput.focus();
         return;
       }
 
