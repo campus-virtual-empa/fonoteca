@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fonoteca Virtual EMPA · Carga de discos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #f4f5fc;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #2c314f;
+      padding: 16px 10px 40px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background-color: #e8ebff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(31, 36, 64, 0.08);
+    }
+
+    .form-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #c9cff2;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .form-header h1 {
+      font-size: 1.2rem;
+      color: #222640;
+    }
+
+    .form-header p {
+      font-size: 0.82rem;
+      color: #555a7a;
+      margin-top: 2px;
+    }
+
+    .section-card {
+      background-color: #ffffff;
+      border: 1px solid #d5daf5;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.94rem;
+      font-weight: bold;
+      color: #3f4880;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e8ebff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #4f5470;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #c9cff2;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: #222640;
+      background-color: #fafbff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #6b76b5;
+      box-shadow: 0 0 0 2px rgba(107, 118, 181, 0.18);
+    }
+
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .cover-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cover-preview {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      background-color: #dee2ff;
+      border: 1px solid #c9cff2;
+      flex-shrink: 0;
+    }
+
+    .dynamic-row {
+      background-color: #f3f5ff;
+      border: 1px solid #d7dcf5;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .row-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .docente-extra {
+      margin-top: 8px;
+      padding: 8px;
+      background-color: #eee4f5;
+      border: 1px solid #d5c5e3;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .docente-extra.is-visible {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: #5d5068;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: #6b76b5;
+      color: #ffffff;
+      padding: 10px 20px;
+      font-size: 0.92rem;
+    }
+
+    .btn-primary:hover {
+      background-color: #5560a3;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-soft {
+      background-color: #eee4f5;
+      color: #5d5068;
+      border: 1px solid #d5c5e3;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+    }
+
+    .btn-soft:hover {
+      background-color: #e2d3ee;
+    }
+
+    .btn-danger {
+      background-color: #f9e4e4;
+      color: #8f3030;
+      border: 1px solid #e6bebe;
+      font-size: 0.74rem;
+      padding: 4px 8px;
+    }
+
+    .btn-danger:hover {
+      background-color: #f2d0d0;
+    }
+
+    .submit-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .status-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .status-box.is-open {
+      display: block;
+    }
+
+    .status-box.is-ok {
+      background-color: #eaf6ee;
+      border: 1px solid #b8ddc4;
+      color: #265937;
+    }
+
+    .status-box.is-error {
+      background-color: #f9e4e4;
+      border: 1px solid #e6bebe;
+      color: #7c2d2d;
+    }
+
+    .code-output {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #b8ddc4;
+      background-color: #ffffff;
+      font-family: Consolas, monospace;
+      font-size: 0.76rem;
+      color: #222640;
+      min-height: 78px;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: #6f6576;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <header class="form-header">
+      <div>
+        <h1>Fonoteca Virtual EMPA · Panel de carga</h1>
+        <p>Alta de discos conectados a Google Sheets y al reproductor de GitHub Pages.</p>
+      </div>
+      <span class="hint">🐭👓 Uso interno</span>
+    </header>
+
+    <form id="disco-form">
+      <!-- 1. Datos principales -->
+      <section class="section-card">
+        <div class="section-title">1. Datos principales del disco</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="disco-titulo">Título *</label>
+            <input type="text" id="disco-titulo" placeholder="Nombre del disco" required>
+          </div>
+          <div class="field">
+            <label for="disco-anio">Año</label>
+            <input type="text" id="disco-anio" placeholder="2026" maxlength="4">
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 6px;">
+          <label for="disco-tapa">URL de la tapa</label>
+          <div class="cover-preview-row">
+            <img id="cover-preview" class="cover-preview" src="" alt="Vista previa">
+            <input type="url" id="disco-tapa" placeholder="https://ik.imagekit.io/...">
+          </div>
+        </div>
+        <p class="hint" style="margin-top: 6px;">El ID único del disco se genera de forma automática y aleatoria al guardar.</p>
+      </section>
+
+      <!-- 2. Intérpretes -->
+      <section class="section-card">
+        <div class="section-title">
+          <span>2. Intérpretes y roles</span>
+          <button type="button" class="btn btn-soft" id="add-interprete">+ Agregar intérprete</button>
+        </div>
+        <div id="interpretes-container"></div>
+        <p class="hint">El primer intérprete aparece destacado debajo del título. Si marcás "Docente EMPA", se habilita el botón ⓘ en el reproductor.</p>
+      </section>
+
+      <!-- 3. Lista de temas -->
+      <section class="section-card">
+        <div class="section-title">
+          <span>3. Lista de temas (Tracklist)</span>
+          <button type="button" class="btn btn-soft" id="add-track">+ Agregar tema</button>
+        </div>
+        <div id="tracks-container"></div>
+        <p class="hint">Podés pegar el enlace completo de YouTube o solo el ID de 11 caracteres; se extrae solo.</p>
+      </section>
+
+      <!-- 4. Enlaces y plataformas -->
+      <section class="section-card">
+        <div class="section-title">
+          <span>4. Enlaces institucionales y plataformas</span>
+          <button type="button" class="btn btn-soft" id="add-enlace">+ Agregar enlace</button>
+        </div>
+        <div id="enlaces-container"></div>
+      </section>
+
+      <!-- 5. Ficha técnica -->
+      <section class="section-card">
+        <div class="section-title">5. Créditos y Ficha técnica (Pop-up)</div>
+        <div class="field">
+          <label for="disco-ficha">Texto estructurado</label>
+          <textarea id="disco-ficha" placeholder="## Grabación y mezcla
+Estudio | Estudio EMPA
+Técnica | Nombre y Apellido
+
+## Arte
+Diseño | Nombre y Apellido
+---
+Texto opcional de pie de ficha."></textarea>
+        </div>
+      </section>
+
+      <div class="submit-bar">
+        <button type="button" class="btn btn-soft" id="btn-reset">Limpiar formulario</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit">Guardar disco en Sheets</button>
+      </div>
+
+      <div id="status-box" class="status-box"></div>
+    </form>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxFWYI9OdE6aNZg7cZlMp17aJ-pN2V0PmgIuCVBoJPXM4Bm3C5_2ENzy7rXwS7RwWIo/exec";
+    const PLAYER_BASE_URL = "https://campus-virtual-empa.github.io/fonoteca/";
+
+    const form = document.getElementById("disco-form");
+    const tapaInput = document.getElementById("disco-tapa");
+    const coverPreview = document.getElementById("cover-preview");
+    const interpretesContainer = document.getElementById("interpretes-container");
+    const tracksContainer = document.getElementById("tracks-container");
+    const enlacesContainer = document.getElementById("enlaces-container");
+    const statusBox = document.getElementById("status-box");
+    const btnSubmit = document.getElementById("btn-submit");
+
+    function extractYouTubeId(input) {
+      const val = String(input || "").trim();
+      if (!val) return "";
+      if (/^[a-zA-Z0-9_-]{11}$/.test(val)) return val;
+      const m = val.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : val;
+    }
+
+    tapaInput.addEventListener("input", () => {
+      coverPreview.src = tapaInput.value.trim();
+    });
+
+    function addInterpreteRow(data = {}) {
+      const row = document.createElement("div");
+      row.className = "dynamic-row";
+      row.innerHTML = `
+        <div class="grid-2">
+          <div class="field">
+            <label>Nombre completo</label>
+            <input type="text" class="int-nombre" value="${data.nombre || ""}" placeholder="Nombre y Apellido">
+          </div>
+          <div class="field">
+            <label>Rol / Instrumento</label>
+            <input type="text" class="int-rol" value="${data.rol || ""}" placeholder="Voz · Guitarra · Arreglos">
+          </div>
+        </div>
+        <label class="check-inline">
+          <input type="checkbox" class="int-docente" ${data.esDocente ? "checked" : ""}>
+          Es Docente EMPA
+        </label>
+        <div class="docente-extra ${data.esDocente ? "is-visible" : ""}">
+          <div class="field">
+            <label>Cátedra / Área</label>
+            <input type="text" class="int-catedra" value="${data.catedraArea || ""}" placeholder="Ej. Canto · FOBA">
+          </div>
+          <div class="field">
+            <label>Enlace de biografía</label>
+            <input type="url" class="int-bio" value="${data.enlaceBio || ""}" placeholder="https://...">
+          </div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-danger btn-remove">Quitar</button>
+        </div>
+      `;
+
+      const check = row.querySelector(".int-docente");
+      const extra = row.querySelector(".docente-extra");
+      check.addEventListener("change", () => {
+        extra.classList.toggle("is-visible", check.checked);
+      });
+      row.querySelector(".btn-remove").addEventListener("click", () => row.remove());
+      interpretesContainer.appendChild(row);
+    }
+
+    function addTrackRow(data = {}) {
+      const nextNum = String(tracksContainer.children.length + 1).padStart(2, "0");
+      const row = document.createElement("div");
+      row.className = "dynamic-row";
+      row.innerHTML = `
+        <div class="grid-3">
+          <div class="field">
+            <label>N°</label>
+            <input type="text" class="tr-num" value="${data.n || nextNum}" placeholder="01">
+          </div>
+          <div class="field">
+            <label>Título del tema *</label>
+            <input type="text" class="tr-titulo" value="${data.titulo || ""}" placeholder="Nombre del tema" required>
+          </div>
+          <div class="field">
+            <label>Duración (MM:SS)</label>
+            <input type="text" class="tr-duracion" value="${data.duracion || ""}" placeholder="03:45">
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+          <div class="field">
+            <label>Autoría / Composición</label>
+            <input type="text" class="tr-autor" value="${data.autor || ""}" placeholder="Apellido y Nombre">
+          </div>
+          <div class="field">
+            <label>URL o ID de YouTube *</label>
+            <input type="text" class="tr-yt" value="${data.videoId || ""}" placeholder="https://youtu.be/... o ID de 11 caracteres" required>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-danger btn-remove">Quitar</button>
+        </div>
+      `;
+      row.querySelector(".btn-remove").addEventListener("click", () => row.remove());
+      tracksContainer.appendChild(row);
+    }
+
+    function addEnlaceRow(data = {}) {
+      const row = document.createElement("div");
+      row.className = "dynamic-row";
+      row.innerHTML = `
+        <div class="grid-2">
+          <div class="field">
+            <label>Clave</label>
+            <select class="en-clave">
+              <option value="VIDEOTECA">VIDEOTECA</option>
+              <option value="BIBLIOTECA">BIBLIOTECA</option>
+              <option value="SPOTIFY">SPOTIFY</option>
+              <option value="YOUTUBE">YOUTUBE</option>
+              <option value="YOUTUBE_MUSIC">YOUTUBE_MUSIC</option>
+              <option value="BANDCAMP">BANDCAMP</option>
+              <option value="OTRO">OTRO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Etiqueta visible</label>
+            <input type="text" class="en-etiqueta" value="${data.etiqueta || ""}" placeholder="Spotify / Videoteca EMPA">
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+          <div class="field">
+            <label>URL de destino</label>
+            <input type="url" class="en-url" value="${data.url || ""}" placeholder="https://...">
+          </div>
+          <div class="field">
+            <label>URL del ícono (opcional)</label>
+            <input type="url" class="en-icono" value="${data.icono || ""}" placeholder="https://ik.imagekit.io/...">
+          </div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-danger btn-remove">Quitar</button>
+        </div>
+      `;
+      if (data.clave) row.querySelector(".en-clave").value = data.clave;
+      row.querySelector(".btn-remove").addEventListener("click", () => row.remove());
+      enlacesContainer.appendChild(row);
+    }
+
+    document.getElementById("add-interprete").addEventListener("click", () => addInterpreteRow());
+    document.getElementById("add-track").addEventListener("click", () => addTrackRow());
+    document.getElementById("add-enlace").addEventListener("click", () => addEnlaceRow());
+
+    function initDefaultRows() {
+      interpretesContainer.innerHTML = "";
+      tracksContainer.innerHTML = "";
+      enlacesContainer.innerHTML = "";
+      addInterpreteRow();
+      addTrackRow();
+    }
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      form.reset();
+      coverPreview.src = "";
+      statusBox.className = "status-box";
+      initDefaultRows();
+    });
+
+    function buildPayload() {
+      const interpretes = [...interpretesContainer.querySelectorAll(".dynamic-row")]
+        .map((row) => ({
+          nombre: row.querySelector(".int-nombre").value.trim(),
+          rol: row.querySelector(".int-rol").value.trim(),
+          esDocente: row.querySelector(".int-docente").checked,
+          catedraArea: row.querySelector(".int-catedra").value.trim(),
+          enlaceBio: row.querySelector(".int-bio").value.trim()
+        }))
+        .filter((i) => i.nombre);
+
+      const tracklist = [...tracksContainer.querySelectorAll(".dynamic-row")]
+        .map((row) => ({
+          n: row.querySelector(".tr-num").value.trim(),
+          titulo: row.querySelector(".tr-titulo").value.trim(),
+          duracion: row.querySelector(".tr-duracion").value.trim(),
+          autor: row.querySelector(".tr-autor").value.trim(),
+          videoId: extractYouTubeId(row.querySelector(".tr-yt").value)
+        }))
+        .filter((t) => t.titulo && t.videoId);
+
+      const enlaces = [...enlacesContainer.querySelectorAll(".dynamic-row")]
+        .map((row) => ({
+          clave: row.querySelector(".en-clave").value,
+          etiqueta: row.querySelector(".en-etiqueta").value.trim(),
+          url: row.querySelector(".en-url").value.trim(),
+          icono: row.querySelector(".en-icono").value.trim()
+        }))
+        .filter((e) => e.url);
+
+      return {
+        action: "saveDisco",
+        disco: {
+          titulo: document.getElementById("disco-titulo").value.trim(),
+          anio: document.getElementById("disco-anio").value.trim(),
+          tapa: tapaInput.value.trim(),
+          interpretes,
+          tracklist,
+          enlaces,
+          fichaTecnica: document.getElementById("disco-ficha").value.trim()
+        }
+      };
+    }
+
+    function showStatus(ok, html) {
+      statusBox.className = "status-box is-open " + (ok ? "is-ok" : "is-error");
+      statusBox.innerHTML = html;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = buildPayload();
+      if (!payload.disco.titulo) {
+        showStatus(false, "Completá el Título del disco.");
+        return;
+      }
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "Guardando...";
+
+      try {
+        // Se envía como text/plain para evitar bloqueos de preflight CORS en Apps Script
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || "No se pudo guardar el disco.");
+        }
+
+        const generatedId = data.id || (data.disco && data.disco.id) || "";
+        if (!generatedId) {
+          throw new Error("El servidor no devolvió el ID generado del disco.");
+        }
+
+        const directUrl = `${PLAYER_BASE_URL}?disco=${encodeURIComponent(generatedId)}`;
+        const iframeCode = `<div style="width: 100%; max-width: 820px; margin: 0 auto; overflow: hidden; border-radius: 8px;">\n  <iframe src="${directUrl}" title="Fonoteca Virtual EMPA · Reproductor" style="width: 100%; height: 780px; border: 0; display: block;" allowfullscreen loading="lazy"></iframe>\n</div>`;
+
+        showStatus(
+          true,
+          `<strong>Disco guardado correctamente (ID: ${generatedId}).</strong><br>` +
+          `Vista previa directa: <a href="${directUrl}" target="_blank" rel="noopener noreferrer">${directUrl}</a>` +
+          `<textarea class="code-output" readonly>${iframeCode}</textarea>`
+        );
+      } catch (err) {
+        showStatus(false, `Error al guardar: ${err.message}`);
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = "Guardar disco en Sheets";
+      }
+    });
+
+    initDefaultRows();
+  </script>
+</body>
+</html>
