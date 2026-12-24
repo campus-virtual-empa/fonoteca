@@ -1185,11 +1185,11 @@
         events: {
           onReady: (event) => {
             playerReady = true;
-            ytFacade.classList.add("is-hidden");
             mainPlayBtn.classList.remove("is-loading");
             setActiveTrackInfo(startIdx);
             syncButtonsUI();
             if (pendingPlayIndex !== null) {
+              ytFacade.classList.add("is-hidden");
               event.target.playVideo();
               pendingPlayIndex = null;
             }
@@ -1229,6 +1229,11 @@
           updateFacadeThumbnail(0);
           renderTrackList();
           syncButtonsUI();
+          // Pre-carga la API de YouTube en segundo plano para que el primer clic en los botones funcione dentro del iframe del Campus
+          if (!apiLoading) {
+            apiLoading = true;
+            loadYouTubeAPI();
+          }
         }
 
         statusBanner.classList.add("is-hidden");
