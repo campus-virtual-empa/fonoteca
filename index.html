@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EMPA Orquesta de Tango — Reproductor Único</title>
+  <title>Fonoteca Virtual EMPA · Reproductor</title>
   <style>
     * {
       box-sizing: border-box;
@@ -16,46 +16,94 @@
       font-family: Arial, Helvetica, sans-serif;
       color: #333333;
       padding: 8px;
+      overflow-x: hidden;
     }
 
     .disco-card {
       max-width: 800px;
+      width: 100%;
       margin: 0 auto;
       background-color: #e8ebff;
       border-radius: 8px;
       padding: 16px;
       box-shadow: 0 2px 6px rgba(31, 36, 64, 0.08);
+      overflow: hidden;
     }
 
-    /* BLOQUE A: Cabecera con 4 flex hijas */
+    /* Estado de carga / error */
+    .status-banner {
+      text-align: center;
+      font-size: 0.88rem;
+      color: #4f5470;
+      background-color: #dee2ff;
+      padding: 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .status-banner.is-error {
+      color: #7c2d2d;
+      background-color: #f9e4e4;
+      border: 1px solid #e6bebe;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* BLOQUE A: Cabecera equilibrada en 2 zonas */
     .disco-header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
+      align-items: stretch;
+      gap: 16px;
       padding-bottom: 14px;
       border-bottom: 1px solid #c9cff2;
     }
 
-    /* Hija 1: Tapa */
+    /* Zona izquierda: Tapa */
     .header-cover {
       flex: 0 0 auto;
     }
 
     .disco-cover {
       display: block;
-      width: 96px;
-      height: 96px;
+      width: 112px;
+      height: 112px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 8px;
       background-color: #dee2ff;
+      box-shadow: 0 2px 6px rgba(31, 36, 64, 0.1);
     }
 
-    /* Hija 2: Título del disco y año */
+    /* Zona derecha: Info superior + Intérpretes + Barra inferior */
+    .header-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
     .header-album {
-      flex: 0 1 180px;
-      min-width: 140px;
-      line-height: 1.35;
+      flex: 1 1 200px;
+      min-width: 0;
+      line-height: 1.3;
+    }
+
+    .disco-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 6px;
     }
 
     .disco-title {
@@ -64,62 +112,30 @@
       color: #222640;
     }
 
-    .disco-year {
-      font-size: 0.84rem;
-      color: #555a7a;
-      margin-top: 3px;
+    .title-dot {
+      color: #8f849c;
+      font-weight: bold;
     }
 
-    /* Hija 3: Intérpretes / Roles (central y flexible) */
-    .header-performers {
-      flex: 1 1 210px;
-      min-width: 170px;
-      line-height: 1.4;
-      padding-left: 12px;
-      border-left: 1px solid #c9cff2;
+    .disco-year {
+      font-size: 0.86rem;
+      color: #555a7a;
+      font-weight: normal;
     }
 
     .disco-artist {
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       font-weight: bold;
-      color: #222640;
-      margin-bottom: 4px;
-    }
-
-    .role-row {
-      font-size: 0.78rem;
-      color: #333333;
+      color: #3f4880;
       margin-top: 2px;
     }
 
-    .role-name {
-      font-weight: bold;
-      color: #222640;
-    }
-
-    .role-desc {
-      color: #4f5470;
-    }
-
-    .credits-anchor-link {
-      display: inline-block;
-      margin-top: 6px;
-      font-size: 0.74rem;
-      font-style: italic;
-      color: #4f5470;
-      text-decoration: underline;
-    }
-
-    .credits-anchor-link:hover {
-      color: #222640;
-    }
-
-    /* Hija 4: Enlace institucional + cuadrícula 2x2 de plataformas */
+    /* Enlaces institucionales y plataformas (Escritorio: cuadrícula 2x2) */
     .header-actions {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .inst-link {
@@ -127,7 +143,7 @@
       align-items: center;
       justify-content: center;
       background-color: #dee2ff;
-      padding: 6px;
+      padding: 5px;
       border-radius: 6px;
       opacity: 0.92;
       transition: opacity 0.15s ease;
@@ -139,7 +155,7 @@
 
     .inst-link img {
       display: block;
-      max-width: 44px;
+      max-width: 34px;
       height: auto;
       border: 0;
     }
@@ -149,9 +165,9 @@
       grid-template-columns: repeat(2, auto);
       align-items: center;
       justify-items: center;
-      gap: 10px 14px;
+      gap: 8px 12px;
       background-color: #dee2ff;
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 6px;
     }
 
@@ -159,12 +175,90 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      text-decoration: none;
+      color: #3f4880;
+      font-size: 0.72rem;
+      font-weight: bold;
       opacity: 0.9;
       transition: opacity 0.15s ease;
     }
 
     .disco-platforms a:hover {
       opacity: 1;
+    }
+
+    .disco-platforms img {
+      display: block;
+      max-width: 42px;
+      max-height: 20px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    /* Fila de roles/intérpretes compacta */
+    .header-performers {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .role-row {
+      font-size: 0.79rem;
+      color: #333333;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 6px;
+      line-height: 1.35;
+    }
+
+    .role-name {
+      font-weight: bold;
+      color: #222640;
+    }
+
+    .role-dot {
+      color: #8f849c;
+      font-weight: bold;
+    }
+
+    .role-desc {
+      color: #4f5470;
+    }
+
+    .badge-docente-btn,
+    .credits-modal-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: bold;
+      line-height: 1.2;
+      color: #5d5068;
+      background-color: #eee4f5;
+      border: 1px solid #d5c5e3;
+      border-radius: 999px;
+      padding: 2px 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .badge-docente-btn:hover,
+    .credits-modal-trigger:hover {
+      background-color: #e2d3ee;
+    }
+
+    .header-bottom-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .credits-modal-trigger {
+      font-style: italic;
     }
 
     /* BLOQUE B: Visor único compacto + Botón grande sincronizado */
@@ -200,7 +294,6 @@
       border: 0;
     }
 
-    /* Fachada liviana con miniatura de YouTube */
     .yt-facade {
       position: absolute;
       inset: 0;
@@ -250,10 +343,6 @@
     .yt-facade:hover .yt-facade-play {
       background-color: #6b76b5;
       transform: scale(1.08);
-    }
-
-    .yt-facade.is-hidden {
-      display: none;
     }
 
     .now-playing {
@@ -320,22 +409,26 @@
       cursor: wait;
     }
 
-    /* BLOQUE C: Lista de temas con autoría */
+    /* BLOQUE C: Lista de temas con arreglo anti-desborde móvil */
     .track-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 8px;
+      width: 100%;
     }
 
     .track-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
       background-color: #dee2ff;
-      padding: 9px 12px;
+      padding: 9px 10px;
       border-radius: 6px;
       border: 1px solid transparent;
+      overflow: hidden;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -351,50 +444,54 @@
     .track-left {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
+      flex: 1 1 auto;
       min-width: 0;
     }
 
     .track-num {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #555a7a;
       font-weight: bold;
       flex-shrink: 0;
     }
 
     .track-meta {
+      flex: 1 1 auto;
       min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
 
-    .track-name {
-      font-size: 0.9rem;
-      color: #222640;
+    .track-name,
+    .track-authors {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .track-name {
+      font-size: 0.88rem;
+      color: #222640;
     }
 
     .track-authors {
       font-size: 0.72rem;
       color: #555a7a;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .track-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .track-duration {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: #555a7a;
+      flex-shrink: 0;
     }
 
     .play-btn {
@@ -403,6 +500,7 @@
       justify-content: center;
       width: 34px;
       height: 34px;
+      flex-shrink: 0;
       border: none;
       border-radius: 50%;
       background-color: #6b76b5;
@@ -425,92 +523,212 @@
       background-color: #3f4880;
     }
 
-    /* BLOQUE D: Créditos y Ficha técnica (desplegable responsive) */
-    .credits-box {
-      margin-top: 16px;
-      background-color: #dee2ff;
-      border-radius: 6px;
-      padding: 12px 14px;
-      border: 1px solid #c9cff2;
-    }
-
-    .credits-box summary {
-      font-size: 0.9rem;
-      font-weight: bold;
-      color: #222640;
-      cursor: pointer;
-      text-align: center;
-      list-style: none;
-    }
-
-    .credits-box summary::-webkit-details-marker {
+    /* MODALES / POP-UPS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(68, 56, 78, 0.38);
+      backdrop-filter: blur(2px);
       display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
     }
 
-    .credits-box summary::after {
-      content: " ▾";
-      font-size: 0.8rem;
-      color: #555a7a;
+    .modal-overlay.is-open {
+      display: flex;
     }
 
-    .credits-box[open] summary::after {
-      content: " ▴";
+    .modal-card {
+      width: min(92vw, 400px);
+      max-height: 82vh;
+      background-color: #ffffff;
+      border: 1px solid #d5c5e3;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(95, 80, 110, 0.18);
+      color: #463d4f;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    .credits-grid {
+    /* Pop-up de Créditos y Ficha: más grande y en lila pastel suave */
+    .modal-card--ficha {
+      width: min(92vw, 560px);
+      background-color: #f5f0fa;
+      border-color: #ddd0ea;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      background-color: #eee4f5;
+      border-bottom: 1px solid #ddd0ea;
+    }
+
+    .modal-title {
+      font-size: 0.96rem;
+      font-weight: bold;
+      color: #5d5068;
+      margin: 0;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 1.35rem;
+      line-height: 1;
+      color: #6f6576;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background-color: #e3d5ef;
+    }
+
+    .modal-body {
+      padding: 16px 18px 18px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .ficha-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 14px 12px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #c9cff2;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px 16px;
     }
 
-    .credit-group h4 {
-      font-size: 0.76rem;
+    .ficha-group h4 {
+      font-size: 0.82rem;
       font-style: italic;
-      color: #222640;
-      margin-bottom: 4px;
+      color: #5d5068;
+      margin-bottom: 6px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #e2d6ee;
+    }
+
+    .ficha-group ul {
+      list-style: none;
+      font-size: 0.82rem;
+      color: #463d4f;
+      line-height: 1.55;
+    }
+
+    .ficha-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #d9cbe7;
+      text-align: center;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: #6f6576;
+    }
+
+    .docente-meta {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #5d5068;
       font-weight: bold;
     }
 
-    .credit-group ul {
-      list-style: none;
-      font-size: 0.75rem;
-      color: #333333;
-      line-height: 1.5;
+    .docente-bio-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #5560a3;
+      text-decoration: underline;
     }
 
-    .credits-footer {
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 1px solid #c9cff2;
-      text-align: center;
-      font-size: 0.75rem;
-      font-style: italic;
-      color: #4f5470;
-    }
-
+    /* Responsive móvil */
     @media (max-width: 640px) {
-      .header-performers {
-        border-left: none;
-        padding-left: 0;
-        flex: 1 1 100%;
+      .disco-header {
+        display: grid;
+        grid-template-columns: 80px 1fr;
+        grid-template-areas:
+          "cover album"
+          "actions actions"
+          "performers performers"
+          "bottom bottom";
+        align-items: center;
+        gap: 10px 12px;
       }
+
+      /* Rompe la caja .header-main para que sus hijos se ubiquen directo en el grid */
+      .header-main,
+      .header-top {
+        display: contents;
+      }
+
+      .header-cover {
+        grid-area: cover;
+      }
+
+      .disco-cover {
+        width: 80px;
+        height: 80px;
+      }
+
+      .header-album {
+        grid-area: album;
+        flex: none;
+        min-width: 0;
+        align-self: center;
+      }
+
       .header-actions {
+        grid-area: actions;
         width: 100%;
         justify-content: space-between;
       }
+
       .disco-platforms {
+        display: flex;
         flex: 1;
-        grid-template-columns: repeat(4, auto);
         justify-content: space-around;
+        gap: 10px;
       }
+
+      .header-performers {
+        grid-area: performers;
+        width: 100%;
+      }
+
+      .header-bottom-bar {
+        grid-area: bottom;
+        width: 100%;
+        margin-top: 0;
+      }
+
       .player-frame-wrap {
         max-width: 100%;
       }
+
       .track-list {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 4px;
+      }
+      .disco-card {
+        padding: 12px 10px;
+      }
+      .track-row {
+        padding: 8px;
+        gap: 6px;
+      }
+      .play-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 0.8rem;
       }
     }
   </style>
@@ -518,168 +736,93 @@
 <body>
 
   <main class="disco-card">
+    <div id="status-banner" class="status-banner">Cargando Fonoteca EMPA...</div>
 
-    <!-- BLOQUE A: Cabecera con 4 flex hijas -->
-    <header class="disco-header">
-
-      <!-- Hija 1: Tapa -->
-      <div class="header-cover">
-        <img
-          class="disco-cover"
-          src="https://lh3.googleusercontent.com/zpchGL1-CGLy2HJJVg3p8XeNrwHIDJGSlv-oGa-XBI76YRl_LeI8EkzdZKbHpm3iy7GSb5QYjS79IrZB"
-          alt="Orquesta EMPA - Orquesta de Tango">
-      </div>
-
-      <!-- Hija 2: Título del disco y año -->
-      <div class="header-album">
-        <div class="disco-title">EMPA &mdash; Orquesta de Tango</div>
-        <div class="disco-year">2025</div>
-      </div>
-
-      <!-- Hija 3: Intérpretes y roles -->
-      <div class="header-performers">
-        <div class="disco-artist">Orquesta EMPA</div>
-        <div class="role-row"><span class="role-name">Bruno Ludueña</span> &ndash; <span class="role-desc">Dirección, Composición, arreglos</span></div>
-        <div class="role-row"><span class="role-name">Alejandro Bordas</span> &ndash; <span class="role-desc">Producción Artística y General</span></div>
-        <a href="#creditos" class="credits-anchor-link">Créditos y Ficha técnica al pie</a>
-      </div>
-
-      <!-- Hija 4: Enlace institucional + cuadrícula 2x2 de plataformas -->
-      <div class="header-actions">
-        <a class="inst-link" rel="noopener noreferrer" href="https://empa-bue.infd.edu.ar/aula/prg_texto.cgi?wAccion=ver_texto&amp;id_texto=4609&amp;id_unidad=2000&amp;id_curso=173" target="_blank" title="Ficha en Campus EMPA">
-          <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1750/1852/imagen_incrustada1.png" alt="Campus EMPA">
-        </a>
-        <nav class="disco-platforms" aria-label="Escuchar en otras plataformas">
-          <a rel="noopener noreferrer" href="https://youtube.com/playlist?list=OLAK5uy_lIAU_WcXYzvX42OU_KP9fWAQBuXGzn6Vg&amp;feature=shared" target="_blank" title="YouTube">
-            <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1298/imagen_incrustada1.png" alt="YouTube" width="25" height="25">
-          </a>
-          <a rel="noopener noreferrer" href="https://open.spotify.com/intl-es/album/4rNm9yGfU8FnF3AYKpcSxN?si=ur7nhvI5QCSEz9BgW4wLIg" target="_blank" title="Spotify">
-            <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1296/imagen_incrustada1.png" alt="Spotify" width="22" height="22">
-          </a>
-          <a rel="noopener noreferrer" href="https://music.apple.com/us/album/empa-orquesta-de-tango/1836000416" target="_blank" title="Apple Music">
-            <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1374/imagen_incrustada1.png" alt="Apple Music" width="42" height="auto">
-          </a>
-          <a rel="noopener noreferrer" href="https://link.deezer.com/s/311uE6D66iQQQikPfcKX8" target="_blank" title="Deezer">
-            <img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXe50921ir_PLpZk2VYKv2YTQjCV4GNMnABfgV5MbgfEpDUrLTG4ekhNVnHgdKBJRm4c09Ou_Z5hbhLdob2RrgnuLpR71YfuOlHRHcyuJBgRxc7lHM-ZYs0_30h_TIWiswqQCRO2jw?key=7K4W5bR7fHGHLwDbBtmwiXgw" alt="Deezer" width="50" height="14">
-          </a>
-        </nav>
-      </div>
-
-    </header>
-
-    <!-- BLOQUE B: Visor único compacto + Botón grande sincronizado -->
-    <section class="player-stage" aria-label="Reproductor único">
-      <div class="player-frame-wrap">
-        <div id="yt-player"></div>
-        <!-- Fachada inicial liviana con la miniatura del tema -->
-        <button type="button" id="yt-facade" class="yt-facade" aria-label="Cargar y reproducir tema">
-          <img id="yt-facade-img" src="https://i.ytimg.com/vi/oxIiapS56CM/hqdefault.jpg" alt="Vista previa del tema">
-          <span class="yt-facade-play">&#9654;</span>
-        </button>
-      </div>
-      <div class="now-playing">
-        <span class="np-label">Seleccionado</span>
-        <span class="np-title" id="np-title">01 &middot; A mis Viejos (03:50)</span>
-        <span class="np-authors" id="np-authors">Osvaldo Berlinghieri</span>
-        <button type="button" id="main-play-btn" class="main-play-btn" aria-label="Reproducir" title="Reproducir">&#9654;</button>
-      </div>
-    </section>
-
-    <!-- BLOQUE C: Lista de temas (renderizada dinámicamente) -->
-    <section class="track-list" id="track-list" aria-label="Lista de temas"></section>
-
-    <!-- BLOQUE D: Créditos y Ficha técnica -->
-    <details id="creditos" class="credits-box" open>
-      <summary>Participaron en este Disco &mdash; Créditos y Ficha técnica</summary>
-      <div class="credits-grid">
-        <div class="credit-group">
-          <h4>Bandoneones</h4>
-          <ul>
-            <li>Bruno Ludueña</li>
-            <li>Eleonora Ferreyra</li>
-            <li>Yago Gramajo</li>
-            <li>Andrés Cáceres</li>
-            <li>Carlos Gómez</li>
-          </ul>
+    <div id="app-content" class="is-hidden">
+      <!-- BLOQUE A: Cabecera equilibrada -->
+      <header class="disco-header">
+        <div class="header-cover">
+          <img id="disco-cover" class="disco-cover" src="" alt="Tapa del disco">
         </div>
-        <div class="credit-group">
-          <h4>Violines</h4>
-          <ul>
-            <li>Martina Di Pierro</li>
-            <li>Macarena Viesti</li>
-            <li>Priscila Gallegos</li>
-            <li>Pétalo Selser</li>
-            <li>Nicolás Arguello</li>
-          </ul>
-        </div>
-        <div class="credit-group">
-          <h4>Viola / Violonchelo</h4>
-          <ul>
-            <li>Leonardo Abildgaard (Viola)</li>
-            <li>Gretel Hergenreder (Violonchelo)</li>
-          </ul>
-        </div>
-        <div class="credit-group">
-          <h4>Guitarras</h4>
-          <ul>
-            <li>Santiago Cerabona</li>
-            <li>Ignacio Infantino</li>
-            <li>Ricardo Cesar</li>
-            <li>Diego Szalko</li>
-            <li>Julián Nayar</li>
-          </ul>
-        </div>
-        <div class="credit-group">
-          <h4>Cantantes</h4>
-          <ul>
-            <li>Vincenzo Ciccale</li>
-            <li>Jessica Leventoux</li>
-            <li>Giuliana Lombardo</li>
-            <li>Clara Rosso</li>
-          </ul>
-        </div>
-        <div class="credit-group">
-          <h4>Piano</h4>
-          <ul>
-            <li>Leandro Fernández</li>
-            <li>Jonatan Jhones</li>
-          </ul>
-        </div>
-        <div class="credit-group">
-          <h4>Contrabajo / Bajo Eléctrico</h4>
-          <ul>
-            <li>Agustina Lucero (Contrabajo)</li>
-            <li>Gregorio Liut (Contrabajo)</li>
-            <li>Lucas Lafauci (Bajo Eléctrico)</li>
-          </ul>
-        </div>
-        <div class="credit-group">
-          <h4>Ficha técnica</h4>
-          <ul>
-            <li><strong>Arte de Tapa:</strong> Juan Lorenzo</li>
-            <li><strong>Diseño:</strong> Mónica Bohl</li>
-            <li><strong>Técnico de grabación:</strong> Danilo Di Pace</li>
-            <li><strong>Edición, Mezcla y Mastering:</strong> Javier Mazzarol</li>
-          </ul>
-        </div>
-      </div>
-      <p class="credits-footer">Grabado el 5 y 6 de Noviembre de 2024 en Estudio CMA de Avellaneda.</p>
-    </details>
 
+        <div class="header-main">
+          <div class="header-top">
+            <div class="header-album">
+              <div class="disco-title-row">
+                <span id="disco-title" class="disco-title"></span>
+                <span id="disco-title-dot" class="title-dot">·</span>
+                <span id="disco-year" class="disco-year"></span>
+              </div>
+              <div id="disco-artist" class="disco-artist"></div>
+            </div>
+
+            <div id="header-actions" class="header-actions"></div>
+          </div>
+
+          <div id="header-performers" class="header-performers"></div>
+
+          <div id="header-bottom-bar" class="header-bottom-bar"></div>
+        </div>
+      </header>
+
+      <!-- BLOQUE B: Visor único compacto + Botón grande sincronizado -->
+      <section class="player-stage" aria-label="Reproductor único">
+        <div class="player-frame-wrap">
+          <div id="yt-player"></div>
+          <button type="button" id="yt-facade" class="yt-facade" aria-label="Cargar y reproducir tema">
+            <img id="yt-facade-img" src="" alt="Vista previa del tema">
+            <span class="yt-facade-play">&#9654;</span>
+          </button>
+        </div>
+        <div class="now-playing">
+          <span class="np-label">Seleccionado</span>
+          <span class="np-title" id="np-title"></span>
+          <span class="np-authors" id="np-authors"></span>
+          <button type="button" id="main-play-btn" class="main-play-btn" aria-label="Reproducir" title="Reproducir">&#9654;</button>
+        </div>
+      </section>
+
+      <!-- BLOQUE C: Lista de temas -->
+      <section class="track-list" id="track-list" aria-label="Lista de temas"></section>
+    </div>
   </main>
 
-  <script>
-    const TRACKS = [
-      { num: "01", title: "A mis Viejos", authors: "Osvaldo Berlinghieri", duration: "03:50", id: "oxIiapS56CM" },
-      { num: "02", title: "Barrio San Telmo", authors: "Julio De Caro", duration: "04:01", id: "JTaTIUGV7B0" },
-      { num: "03", title: "La Canción de Bs As", authors: "A Maizani · O Cufaro · M Romero", duration: "02:41", id: "IzSULOHg-ww" },
-      { num: "04", title: "Empatango", authors: "Bruno Ludueña", duration: "02:41", id: "oxrSES4I0i0" },
-      { num: "05", title: "Uno", authors: "Mariano Mores · Enrique Santos Discépolo", duration: "03:52", id: "xMuji53VZQ8" },
-      { num: "06", title: "Intermezzo", authors: "Oscar de la Fuente", duration: "03:07", id: "10dGNygrLtA" },
-      { num: "07", title: "Nido Gaucho", authors: "Carlos Di Sarli · Héctor Marcó", duration: "03:17", id: "CGTHJ74_u7Y" },
-      { num: "08", title: "Qué me van a hablar de amor", authors: "Homero Expósito · Héctor Stamponi", duration: "03:33", id: "es_RZ0uWzHQ" }
-    ];
+  <!-- MODAL: Créditos y Ficha (lila pastel suave) -->
+  <div id="modal-ficha" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-ficha-title">
+    <div class="modal-card modal-card--ficha">
+      <div class="modal-header">
+        <h3 id="modal-ficha-title" class="modal-title">Créditos y Ficha</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-ficha" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="modal-ficha-body" class="modal-body"></div>
+    </div>
+  </div>
 
+  <!-- MODAL: Docente EMPA -->
+  <div id="modal-docente" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-docente-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-docente-title" class="modal-title">Docente de la EMPA</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-docente" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="modal-docente-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxFWYI9OdE6aNZg7cZlMp17aJ-pN2V0PmgIuCVBoJPXM4Bm3C5_2ENzy7rXwS7RwWIo/exec";
+    const DEFAULT_DISCO_ID = "empa0001";
+
+    const statusBanner = document.getElementById("status-banner");
+    const appContent = document.getElementById("app-content");
+    const coverEl = document.getElementById("disco-cover");
+    const titleEl = document.getElementById("disco-title");
+    const titleDotEl = document.getElementById("disco-title-dot");
+    const yearEl = document.getElementById("disco-year");
+    const artistEl = document.getElementById("disco-artist");
+    const performersEl = document.getElementById("header-performers");
+    const actionsEl = document.getElementById("header-actions");
+    const bottomBarEl = document.getElementById("header-bottom-bar");
     const listEl = document.getElementById("track-list");
     const npTitleEl = document.getElementById("np-title");
     const npAuthorsEl = document.getElementById("np-authors");
@@ -691,12 +834,227 @@
     const ICON_PAUSE = "❚❚";
     const ICON_LOADING = "⏳";
 
+    let TRACKS = [];
+    let appConfig = {};
     let player = null;
     let playerReady = false;
     let apiLoading = false;
     let pendingPlayIndex = null;
     let activeIndex = 0;
     let isPlaying = false;
+
+    function getDiscoId() {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get("disco") || params.get("id") || DEFAULT_DISCO_ID).trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function replaceDashesWithDots(str) {
+      return String(str || "").replace(/\s*[—–]\s*/g, " · ");
+    }
+
+    /* -------- Modales -------- */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("is-open");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("is-open");
+    }
+
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) overlay.classList.remove("is-open");
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-overlay.is-open").forEach((m) => m.classList.remove("is-open"));
+      }
+    });
+
+    function openDocenteModal(interprete) {
+      const title = document.getElementById("modal-docente-title");
+      const body = document.getElementById("modal-docente-body");
+      title.textContent = appConfig.popupDocenteTitulo || "Docente de la EMPA";
+
+      let html = `<p><strong>${escapeHtml(interprete.nombre)}</strong></p>`;
+      html += `<p style="margin-top:6px;">${escapeHtml(appConfig.popupDocenteTexto || "Intérprete que forma parte del cuerpo docente de la Escuela de Música Popular de Avellaneda.")}</p>`;
+      if (interprete.catedraArea) {
+        html += `<p class="docente-meta">Cátedra / Área: ${escapeHtml(interprete.catedraArea)}</p>`;
+      }
+      if (interprete.enlaceBio) {
+        html += `<a class="docente-bio-link" href="${escapeHtml(interprete.enlaceBio)}" target="_blank" rel="noopener noreferrer">Ver biografía</a>`;
+      }
+      body.innerHTML = html;
+      openModal("modal-docente");
+    }
+
+    function renderFichaModal(rawText) {
+      const body = document.getElementById("modal-ficha-body");
+      const txt = String(rawText || "").trim();
+      if (!txt) {
+        body.innerHTML = "<p>Sin información de ficha técnica disponible.</p>";
+        return;
+      }
+
+      const [mainPart, footerPart] = txt.split(/\n---\n/);
+      const lines = mainPart.split("\n");
+      const groups = [];
+      let current = null;
+
+      lines.forEach((rawLine) => {
+        const line = rawLine.trim();
+        if (!line) return;
+        if (line.startsWith("## ")) {
+          current = { title: line.replace(/^##\s+/, "").trim(), items: [] };
+          groups.push(current);
+        } else {
+          if (!current) {
+            current = { title: "Créditos", items: [] };
+            groups.push(current);
+          }
+          current.items.push(line);
+        }
+      });
+
+      let html = '<div class="ficha-grid">';
+      groups.forEach((g) => {
+        html += `<div class="ficha-group"><h4>${escapeHtml(g.title)}</h4><ul>`;
+        g.items.forEach((item) => {
+          if (item.includes("|")) {
+            const [k, ...rest] = item.split("|");
+            html += `<li><strong>${escapeHtml(k.trim())}:</strong> ${escapeHtml(rest.join("|").trim())}</li>`;
+          } else {
+            html += `<li>${escapeHtml(item)}</li>`;
+          }
+        });
+        html += "</ul></div>";
+      });
+      html += "</div>";
+
+      if (footerPart && footerPart.trim()) {
+        html += `<p class="ficha-footer">${escapeHtml(footerPart.trim()).replace(/\n/g, "<br>")}</p>`;
+      }
+
+      body.innerHTML = html;
+    }
+
+    /* -------- Renderizado desde el JSON -------- */
+    function renderHeader(disco) {
+      const tituloLimpio = replaceDashesWithDots(disco.titulo || "");
+      document.title = `${tituloLimpio} · Fonoteca EMPA`;
+      coverEl.src = disco.tapa || appConfig.tapaFallback || "";
+      coverEl.alt = tituloLimpio || "Tapa del disco";
+      titleEl.textContent = tituloLimpio;
+      yearEl.textContent = disco.anio || "";
+      titleDotEl.style.display = disco.anio ? "inline" : "none";
+
+      const interpretes = disco.interpretes || [];
+      const badgeLabel = appConfig.textoBadgeDocente || "Docente EMPA";
+
+      // Artista principal (primero en la lista)
+      artistEl.textContent = interpretes.length ? interpretes[0].nombre : "";
+      artistEl.style.display = interpretes.length ? "block" : "none";
+
+      // Resto de intérpretes/roles en filas horizontales compactas
+      performersEl.innerHTML = "";
+      interpretes.slice(1).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "role-row";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "role-name";
+        nameSpan.textContent = item.nombre;
+        row.appendChild(nameSpan);
+
+        if (item.rol) {
+          const dot = document.createElement("span");
+          dot.className = "role-dot";
+          dot.textContent = "·";
+          row.appendChild(dot);
+
+          const desc = document.createElement("span");
+          desc.className = "role-desc";
+          desc.textContent = replaceDashesWithDots(item.rol);
+          row.appendChild(desc);
+        }
+
+        if (item.esDocente) {
+          const badge = document.createElement("button");
+          badge.type = "button";
+          badge.className = "badge-docente-btn";
+          badge.textContent = `${badgeLabel} ⓘ`;
+          badge.addEventListener("click", () => openDocenteModal(item));
+          row.appendChild(badge);
+        }
+
+        performersEl.appendChild(row);
+      });
+
+      // Botón Créditos y Ficha alineado abajo a la derecha
+      bottomBarEl.innerHTML = "";
+      if (disco.fichaTecnica) {
+        renderFichaModal(disco.fichaTecnica);
+        const btnFicha = document.createElement("button");
+        btnFicha.type = "button";
+        btnFicha.className = "credits-modal-trigger";
+        btnFicha.textContent = "Créditos y Ficha";
+        btnFicha.addEventListener("click", () => openModal("modal-ficha"));
+        bottomBarEl.appendChild(btnFicha);
+      }
+
+      // Enlaces institucionales y plataformas
+      actionsEl.innerHTML = "";
+      const enlaces = disco.enlaces || [];
+      const inst = enlaces.filter((e) => e.clave === "VIDEOTECA" || e.clave === "BIBLIOTECA");
+      const plats = enlaces.filter((e) => e.clave !== "VIDEOTECA" && e.clave !== "BIBLIOTECA");
+
+      inst.forEach((e) => {
+        const a = document.createElement("a");
+        a.className = "inst-link";
+        a.href = e.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.title = e.etiqueta;
+        a.innerHTML = e.icono
+          ? `<img src="${escapeHtml(e.icono)}" alt="${escapeHtml(e.etiqueta)}">`
+          : `<span>${escapeHtml(e.etiqueta)}</span>`;
+        actionsEl.appendChild(a);
+      });
+
+      if (plats.length) {
+        const nav = document.createElement("nav");
+        nav.className = "disco-platforms";
+        nav.setAttribute("aria-label", "Escuchar en otras plataformas");
+        plats.forEach((e) => {
+          const a = document.createElement("a");
+          a.href = e.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.title = e.etiqueta;
+          a.innerHTML = e.icono
+            ? `<img src="${escapeHtml(e.icono)}" alt="${escapeHtml(e.etiqueta)}">`
+            : `<span>${escapeHtml(e.etiqueta)}</span>`;
+          nav.appendChild(a);
+        });
+        actionsEl.appendChild(nav);
+      }
+    }
 
     function updateFacadeThumbnail(idx) {
       if (ytFacadeImg && TRACKS[idx]) {
@@ -713,20 +1071,19 @@
 
         row.innerHTML = `
           <div class="track-left">
-            <span class="track-num">${track.num}</span>
+            <span class="track-num">${escapeHtml(track.num)}</span>
             <div class="track-meta">
-              <span class="track-name" title="${track.title}">${track.title}</span>
-              <span class="track-authors" title="${track.authors}">${track.authors}</span>
+              <span class="track-name" title="${escapeHtml(track.title)}">${escapeHtml(track.title)}</span>
+              <span class="track-authors" title="${escapeHtml(track.authors)}">${escapeHtml(track.authors)}</span>
             </div>
           </div>
           <div class="track-right">
-            <span class="track-duration">${track.duration}</span>
-            <button type="button" class="play-btn" aria-label="Reproducir ${track.title}" title="Reproducir ${track.title}">${ICON_PLAY}</button>
+            <span class="track-duration">${escapeHtml(track.duration)}</span>
+            <button type="button" class="play-btn" aria-label="Reproducir ${escapeHtml(track.title)}" title="Reproducir ${escapeHtml(track.title)}">${ICON_PLAY}</button>
           </div>
         `;
 
-        const btn = row.querySelector(".play-btn");
-        btn.addEventListener("click", () => handleTrackButton(idx));
+        row.querySelector(".play-btn").addEventListener("click", () => handleTrackButton(idx));
         listEl.appendChild(row);
       });
     }
@@ -743,7 +1100,7 @@
         const active = i === activeIndex;
         row.classList.toggle("is-active", active);
         const btn = row.querySelector(".play-btn");
-        const title = TRACKS[i].title;
+        const title = TRACKS[i] ? TRACKS[i].title : "";
         if (active && isPlaying) {
           btn.textContent = ICON_PAUSE;
           btn.setAttribute("aria-label", `Pausar ${title}`);
@@ -759,6 +1116,7 @@
     function setActiveTrackInfo(idx) {
       activeIndex = idx;
       const track = TRACKS[idx];
+      if (!track) return;
       npTitleEl.textContent = `${track.num} · ${track.title} (${track.duration})`;
       npAuthorsEl.textContent = track.authors;
     }
@@ -780,8 +1138,6 @@
       npAuthorsEl.textContent = "";
       mainPlayBtn.textContent = ICON_LOADING;
       mainPlayBtn.classList.add("is-loading");
-      mainPlayBtn.setAttribute("aria-label", "Cargando audio");
-      mainPlayBtn.title = "Cargando audio...";
 
       if (!apiLoading) {
         apiLoading = true;
@@ -790,15 +1146,13 @@
     }
 
     function togglePlayPause() {
+      if (!TRACKS.length) return;
       if (!player || !playerReady) {
         requestPlay(activeIndex);
         return;
       }
-      if (isPlaying) {
-        player.pauseVideo();
-      } else {
-        player.playVideo();
-      }
+      if (isPlaying) player.pauseVideo();
+      else player.playVideo();
     }
 
     function handleTrackButton(idx) {
@@ -841,22 +1195,51 @@
             }
           },
           onStateChange: (event) => {
-            if (event.data === YT.PlayerState.PLAYING) {
-              isPlaying = true;
-            } else if (
-              event.data === YT.PlayerState.PAUSED ||
-              event.data === YT.PlayerState.ENDED
-            ) {
-              isPlaying = false;
-            }
+            if (event.data === YT.PlayerState.PLAYING) isPlaying = true;
+            else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) isPlaying = false;
             syncButtonsUI();
           }
         }
       });
     };
 
-    renderTrackList();
-    syncButtonsUI();
+    /* -------- Inicialización -------- */
+    async function init() {
+      const discoId = getDiscoId();
+      try {
+        const res = await fetch(`${API_URL}?id=${encodeURIComponent(discoId)}`);
+        const data = await res.json();
+
+        if (!data || !data.ok || !data.disco) {
+          throw new Error(data && data.error ? data.error : "Disco no disponible.");
+        }
+
+        appConfig = data.config || {};
+        TRACKS = (data.disco.tracklist || []).map((t) => ({
+          num: t.n || t.num || "",
+          title: t.titulo || t.title || "",
+          authors: t.autor || t.authors || "",
+          duration: t.duracion || t.duration || "",
+          id: t.videoId || t.id || ""
+        }));
+
+        renderHeader(data.disco);
+        if (TRACKS.length) {
+          setActiveTrackInfo(0);
+          updateFacadeThumbnail(0);
+          renderTrackList();
+          syncButtonsUI();
+        }
+
+        statusBanner.classList.add("is-hidden");
+        appContent.classList.remove("is-hidden");
+      } catch (err) {
+        statusBanner.textContent = err.message || "No se pudo cargar el disco.";
+        statusBanner.classList.add("is-error");
+      }
+    }
+
+    init();
   </script>
 </body>
 </html>
