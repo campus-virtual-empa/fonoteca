@@ -187,7 +187,7 @@
       line-height: 1;
       cursor: pointer;
       box-shadow: 0 3px 8px rgba(31, 36, 64, 0.18);
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
     }
 
     .main-play-btn:hover {
@@ -200,6 +200,11 @@
 
     .main-play-btn.is-playing {
       background-color: #3f4880;
+    }
+
+    .main-play-btn.is-loading {
+      opacity: 0.7;
+      cursor: wait;
     }
 
     /* BLOQUE C: Lista de temas */
@@ -390,9 +395,12 @@
 
     const ICON_PLAY = "▶";
     const ICON_PAUSE = "❚❚";
+    const ICON_LOADING = "⏳";
 
     let player = null;
     let playerReady = false;
+    let apiLoading = false;
+    let pendingPlayIndex = null;
     let activeIndex = 0;
     let isPlaying = false;
 
@@ -421,10 +429,12 @@
     }
 
     function syncButtonsUI() {
-      mainPlayBtn.textContent = isPlaying ? ICON_PAUSE : ICON_PLAY;
-      mainPlayBtn.classList.toggle("is-playing", isPlaying);
-      mainPlayBtn.setAttribute("aria-label", isPlaying ? "Pausar" : "Reproducir");
-      mainPlayBtn.title = isPlaying ? "Pausar" : "Reproducir";
+      if (!mainPlayBtn.classList.contains("is-loading")) {
+        mainPlayBtn.textContent = isPlaying ? ICON_PAUSE : ICON_PLAY;
+        mainPlayBtn.classList.toggle("is-playing", isPlaying);
+        mainPlayBtn.setAttribute("aria-label", isPlaying ? "Pausar" : "Reproducir");
+        mainPlayBtn.title = isPlaying ? "Pausar" : "Reproducir";
+      }
 
       document.querySelectorAll(".track-row").forEach((row, i) => {
         const active = i === activeIndex;
@@ -449,8 +459,35 @@
       npTitleEl.textContent = `${track.num} · ${track.title} (${track.duration})`;
     }
 
+    function requestPlay(idx) {
+      activeIndex = idx;
+      setActiveTrackInfo(idx);
+
+      if (player && playerReady) {
+        player.loadVideoById({ videoId: TRACKS[idx].id, startSeconds: 0 });
+        syncButtonsUI();
+        return;
+      }
+
+      // Guarda el tema solicitado y muestra aviso de carga
+      pendingPlayIndex = idx;
+      npTitleEl.textContent = "Cargando audio...";
+      mainPlayBtn.textContent = ICON_LOADING;
+      mainPlayBtn.classList.add("is-loading");
+      mainPlayBtn.setAttribute("aria-label", "Cargando audio");
+      mainPlayBtn.title = "Cargando audio...";
+
+      if (!apiLoading) {
+        apiLoading = true;
+        loadYouTubeAPI();
+      }
+    }
+
     function togglePlayPause() {
-      if (!player || !playerReady) return;
+      if (!player || !playerReady) {
+        requestPlay(activeIndex);
+        return;
+      }
       if (isPlaying) {
         player.pauseVideo();
       } else {
@@ -463,11 +500,7 @@
         togglePlayPause();
         return;
       }
-      setActiveTrackInfo(idx);
-      if (player && playerReady) {
-        player.loadVideoById({ videoId: TRACKS[idx].id, startSeconds: 0 });
-      }
-      syncButtonsUI();
+      requestPlay(idx);
     }
 
     mainPlayBtn.addEventListener("click", togglePlayPause);
@@ -479,16 +512,25 @@
     }
 
     window.onYouTubeIframeAPIReady = function () {
+      const startIdx = pendingPlayIndex !== null ? pendingPlayIndex : activeIndex;
       player = new YT.Player("yt-player", {
-        videoId: TRACKS[0].id,
+        videoId: TRACKS[startIdx].id,
         playerVars: {
           rel: 0,
           modestbranding: 1,
-          playsinline: 1
+          playsinline: 1,
+          autoplay: pendingPlayIndex !== null ? 1 : 0
         },
         events: {
-          onReady: () => {
+          onReady: (event) => {
             playerReady = true;
+            mainPlayBtn.classList.remove("is-loading");
+            setActiveTrackInfo(startIdx);
+            syncButtonsUI();
+            if (pendingPlayIndex !== null) {
+              event.target.playVideo();
+              pendingPlayIndex = null;
+            }
           },
           onStateChange: (event) => {
             if (event.data === YT.PlayerState.PLAYING) {
@@ -507,7 +549,6 @@
 
     renderTrackList();
     syncButtonsUI();
-    loadYouTubeAPI();
   </script>
 </body>
 </html>
