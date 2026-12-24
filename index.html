@@ -30,21 +30,55 @@
       overflow: hidden;
     }
 
-    /* Estado de carga / error */
+    /* Estado de carga con Anacleta (mismo diseño que Biblioteca) */
     .status-banner {
-      text-align: center;
-      font-size: 0.88rem;
-      color: #4f5470;
-      background-color: #dee2ff;
-      padding: 14px;
-      border-radius: 6px;
-      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 10px;
+      transition: opacity 0.4s ease;
     }
 
-    .status-banner.is-error {
+    .loader-caja {
+      text-align: center;
+      padding: 10px 18px;
+      background: #ffffff;
+      border: 1px solid #c9cff2;
+      border-left: 4px solid #6b76b5;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(31, 36, 64, 0.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .raton {
+      font-size: 1.4rem;
+      display: inline-block;
+      animation: saltito 0.5s alternate infinite ease-in-out;
+    }
+
+    @keyframes saltito {
+      0% { transform: translateY(0) scaleX(1); }
+      100% { transform: translateY(-4px) scaleX(1.05); }
+    }
+
+    .loader-texto {
+      color: #444444;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-style: italic;
+    }
+
+    .status-banner.is-error .loader-caja {
       color: #7c2d2d;
       background-color: #f9e4e4;
       border: 1px solid #e6bebe;
+      border-left: 4px solid #b34242;
+    }
+
+    .status-banner.is-error .raton {
+      animation: none;
     }
 
     .is-hidden {
@@ -292,57 +326,6 @@
       width: 100%;
       height: 100%;
       border: 0;
-    }
-
-    .yt-facade {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #1f2440;
-      border: none;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .yt-facade img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.88;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .yt-facade:hover img {
-      opacity: 1;
-      transform: scale(1.03);
-    }
-
-    .yt-facade-play {
-      position: relative;
-      z-index: 3;
-      width: 52px;
-      height: 36px;
-      border-radius: 8px;
-      background-color: rgba(31, 36, 64, 0.85);
-      color: #ffffff;
-      font-size: 1.15rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-      transition: background-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .yt-facade:hover .yt-facade-play {
-      background-color: #6b76b5;
-      transform: scale(1.08);
     }
 
     .now-playing {
@@ -659,7 +642,6 @@
         gap: 10px 12px;
       }
 
-      /* Rompe la caja .header-main para que sus hijos se ubiquen directo en el grid */
       .header-main,
       .header-top {
         display: contents;
@@ -736,7 +718,12 @@
 <body>
 
   <main class="disco-card">
-    <div id="status-banner" class="status-banner">Cargando Fonoteca EMPA...</div>
+    <div id="status-banner" class="status-banner">
+      <div class="loader-caja">
+        <div class="raton">🐭👓</div>
+        <div id="loader-texto" class="loader-texto">Buscando disco en los estantes...</div>
+      </div>
+    </div>
 
     <div id="app-content" class="is-hidden">
       <!-- BLOQUE A: Cabecera equilibrada -->
@@ -769,10 +756,6 @@
       <section class="player-stage" aria-label="Reproductor único">
         <div class="player-frame-wrap">
           <div id="yt-player"></div>
-          <button type="button" id="yt-facade" class="yt-facade" aria-label="Cargar y reproducir tema">
-            <img id="yt-facade-img" src="" alt="Vista previa del tema">
-            <span class="yt-facade-play">&#9654;</span>
-          </button>
         </div>
         <div class="now-playing">
           <span class="np-label">Seleccionado</span>
@@ -814,6 +797,7 @@
     const DEFAULT_DISCO_ID = "empa0001";
 
     const statusBanner = document.getElementById("status-banner");
+    const loaderTexto = document.getElementById("loader-texto");
     const appContent = document.getElementById("app-content");
     const coverEl = document.getElementById("disco-cover");
     const titleEl = document.getElementById("disco-title");
@@ -827,8 +811,6 @@
     const npTitleEl = document.getElementById("np-title");
     const npAuthorsEl = document.getElementById("np-authors");
     const mainPlayBtn = document.getElementById("main-play-btn");
-    const ytFacade = document.getElementById("yt-facade");
-    const ytFacadeImg = document.getElementById("yt-facade-img");
 
     const ICON_PLAY = "▶";
     const ICON_PAUSE = "❚❚";
@@ -967,11 +949,9 @@
       const interpretes = disco.interpretes || [];
       const badgeLabel = appConfig.textoBadgeDocente || "Docente EMPA";
 
-      // Artista principal (primero en la lista)
       artistEl.textContent = interpretes.length ? interpretes[0].nombre : "";
       artistEl.style.display = interpretes.length ? "block" : "none";
 
-      // Resto de intérpretes/roles en filas horizontales compactas
       performersEl.innerHTML = "";
       interpretes.slice(1).forEach((item) => {
         const row = document.createElement("div");
@@ -1006,7 +986,6 @@
         performersEl.appendChild(row);
       });
 
-      // Botón Créditos y Ficha alineado abajo a la derecha
       bottomBarEl.innerHTML = "";
       if (disco.fichaTecnica) {
         renderFichaModal(disco.fichaTecnica);
@@ -1018,7 +997,6 @@
         bottomBarEl.appendChild(btnFicha);
       }
 
-      // Enlaces institucionales y plataformas
       actionsEl.innerHTML = "";
       const enlaces = disco.enlaces || [];
       const inst = enlaces.filter((e) => e.clave === "VIDEOTECA" || e.clave === "BIBLIOTECA");
@@ -1053,12 +1031,6 @@
           nav.appendChild(a);
         });
         actionsEl.appendChild(nav);
-      }
-    }
-
-    function updateFacadeThumbnail(idx) {
-      if (ytFacadeImg && TRACKS[idx]) {
-        ytFacadeImg.src = `https://i.ytimg.com/vi/${TRACKS[idx].id}/hqdefault.jpg`;
       }
     }
 
@@ -1124,10 +1096,8 @@
     function requestPlay(idx) {
       activeIndex = idx;
       setActiveTrackInfo(idx);
-      updateFacadeThumbnail(idx);
 
       if (player && playerReady) {
-        ytFacade.classList.add("is-hidden");
         player.loadVideoById({ videoId: TRACKS[idx].id, startSeconds: 0 });
         syncButtonsUI();
         return;
@@ -1164,7 +1134,6 @@
     }
 
     mainPlayBtn.addEventListener("click", togglePlayPause);
-    ytFacade.addEventListener("click", () => requestPlay(activeIndex));
 
     function loadYouTubeAPI() {
       const tag = document.createElement("script");
@@ -1189,7 +1158,6 @@
             setActiveTrackInfo(startIdx);
             syncButtonsUI();
             if (pendingPlayIndex !== null) {
-              ytFacade.classList.add("is-hidden");
               event.target.playVideo();
               pendingPlayIndex = null;
             }
@@ -1226,20 +1194,21 @@
         renderHeader(data.disco);
         if (TRACKS.length) {
           setActiveTrackInfo(0);
-          updateFacadeThumbnail(0);
           renderTrackList();
           syncButtonsUI();
-          // Pre-carga la API de YouTube en segundo plano para que el primer clic en los botones funcione dentro del iframe del Campus
           if (!apiLoading) {
             apiLoading = true;
             loadYouTubeAPI();
           }
         }
 
-        statusBanner.classList.add("is-hidden");
-        appContent.classList.remove("is-hidden");
+        statusBanner.style.opacity = "0";
+        setTimeout(() => {
+          statusBanner.classList.add("is-hidden");
+          appContent.classList.remove("is-hidden");
+        }, 350);
       } catch (err) {
-        statusBanner.textContent = err.message || "No se pudo cargar el disco.";
+        loaderTexto.textContent = err.message || "No se pudo cargar el disco.";
         statusBanner.classList.add("is-error");
       }
     }
