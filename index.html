@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pescador de Ilusiones — Reproductor Único</title>
+  <title>EMPA Orquesta de Tango — Reproductor Único</title>
   <style>
     * {
       box-sizing: border-box;
@@ -53,7 +53,7 @@
 
     /* Hija 2: Título del disco y año */
     .header-album {
-      flex: 0 1 190px;
+      flex: 0 1 180px;
       min-width: 140px;
       line-height: 1.35;
     }
@@ -70,30 +70,81 @@
       margin-top: 3px;
     }
 
-    /* Hija 3: Intérpretes (central y flexible) */
+    /* Hija 3: Intérpretes / Roles (central y flexible) */
     .header-performers {
-      flex: 1 1 200px;
-      min-width: 160px;
+      flex: 1 1 210px;
+      min-width: 170px;
       line-height: 1.4;
       padding-left: 12px;
       border-left: 1px solid #c9cff2;
     }
 
     .disco-artist {
-      font-size: 0.94rem;
+      font-size: 0.96rem;
+      font-weight: bold;
+      color: #222640;
+      margin-bottom: 4px;
+    }
+
+    .role-row {
+      font-size: 0.78rem;
+      color: #333333;
+      margin-top: 2px;
+    }
+
+    .role-name {
       font-weight: bold;
       color: #222640;
     }
 
-    .disco-sub {
-      font-size: 0.78rem;
+    .role-desc {
       color: #4f5470;
-      margin-top: 2px;
     }
 
-    /* Hija 4: Cuadrícula 2x2 de plataformas */
-    .disco-platforms {
+    .credits-anchor-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      font-style: italic;
+      color: #4f5470;
+      text-decoration: underline;
+    }
+
+    .credits-anchor-link:hover {
+      color: #222640;
+    }
+
+    /* Hija 4: Enlace institucional + cuadrícula 2x2 de plataformas */
+    .header-actions {
       flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inst-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #dee2ff;
+      padding: 6px;
+      border-radius: 6px;
+      opacity: 0.92;
+      transition: opacity 0.15s ease;
+    }
+
+    .inst-link:hover {
+      opacity: 1;
+    }
+
+    .inst-link img {
+      display: block;
+      max-width: 44px;
+      height: auto;
+      border: 0;
+    }
+
+    .disco-platforms {
       display: grid;
       grid-template-columns: repeat(2, auto);
       align-items: center;
@@ -212,7 +263,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .np-label {
@@ -227,6 +278,12 @@
       font-size: 1rem;
       font-weight: bold;
       color: #222640;
+    }
+
+    .np-authors {
+      font-size: 0.78rem;
+      color: #4f5470;
+      margin-bottom: 2px;
     }
 
     .main-play-btn {
@@ -263,7 +320,7 @@
       cursor: wait;
     }
 
-    /* BLOQUE C: Lista de temas */
+    /* BLOQUE C: Lista de temas con autoría */
     .track-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -305,8 +362,24 @@
       flex-shrink: 0;
     }
 
+    .track-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .track-name {
       font-size: 0.9rem;
+      color: #222640;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-authors {
+      font-size: 0.72rem;
+      color: #555a7a;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -352,14 +425,84 @@
       background-color: #3f4880;
     }
 
+    /* BLOQUE D: Créditos y Ficha técnica (desplegable responsive) */
+    .credits-box {
+      margin-top: 16px;
+      background-color: #dee2ff;
+      border-radius: 6px;
+      padding: 12px 14px;
+      border: 1px solid #c9cff2;
+    }
+
+    .credits-box summary {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #222640;
+      cursor: pointer;
+      text-align: center;
+      list-style: none;
+    }
+
+    .credits-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .credits-box summary::after {
+      content: " ▾";
+      font-size: 0.8rem;
+      color: #555a7a;
+    }
+
+    .credits-box[open] summary::after {
+      content: " ▴";
+    }
+
+    .credits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #c9cff2;
+    }
+
+    .credit-group h4 {
+      font-size: 0.76rem;
+      font-style: italic;
+      color: #222640;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+
+    .credit-group ul {
+      list-style: none;
+      font-size: 0.75rem;
+      color: #333333;
+      line-height: 1.5;
+    }
+
+    .credits-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #c9cff2;
+      text-align: center;
+      font-size: 0.75rem;
+      font-style: italic;
+      color: #4f5470;
+    }
+
     @media (max-width: 640px) {
       .header-performers {
         border-left: none;
         padding-left: 0;
         flex: 1 1 100%;
       }
-      .disco-platforms {
+      .header-actions {
         width: 100%;
+        justify-content: space-between;
+      }
+      .disco-platforms {
+        flex: 1;
         grid-template-columns: repeat(4, auto);
         justify-content: space-around;
       }
@@ -383,37 +526,44 @@
       <div class="header-cover">
         <img
           class="disco-cover"
-          src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXd_5w2FwDaJ1Q96b45KRksuI3AC7SjaL-ZAgKJ-RLGm6VMzlm0FZI8XkWHbqmV1walascKljxVczC6KTHGSe8DbU78PJVD4LNQpG6PTn9uN6B0snBaRSs34Z7v6bGI1ibJ4JB5UhQ?key=HNMGbuEg5IGBFfqaE7WP_Omv"
-          alt="Pescador de Ilusiones">
+          src="https://lh3.googleusercontent.com/zpchGL1-CGLy2HJJVg3p8XeNrwHIDJGSlv-oGa-XBI76YRl_LeI8EkzdZKbHpm3iy7GSb5QYjS79IrZB"
+          alt="Orquesta EMPA - Orquesta de Tango">
       </div>
 
       <!-- Hija 2: Título del disco y año -->
       <div class="header-album">
-        <div class="disco-title">Pescador de Ilusiones</div>
-        <div class="disco-year">2022</div>
+        <div class="disco-title">EMPA &mdash; Orquesta de Tango</div>
+        <div class="disco-year">2025</div>
       </div>
 
-      <!-- Hija 3: Intérpretes (central y flexible) -->
+      <!-- Hija 3: Intérpretes y roles -->
       <div class="header-performers">
-        <div class="disco-artist">Laura Albarracín</div>
-        <div class="disco-sub">Docente EMPA &ndash; Canto<br>Nacho Abad, Piano</div>
+        <div class="disco-artist">Orquesta EMPA</div>
+        <div class="role-row"><span class="role-name">Bruno Ludueña</span> &ndash; <span class="role-desc">Dirección, Composición, arreglos</span></div>
+        <div class="role-row"><span class="role-name">Alejandro Bordas</span> &ndash; <span class="role-desc">Producción Artística y General</span></div>
+        <a href="#creditos" class="credits-anchor-link">Créditos y Ficha técnica al pie</a>
       </div>
 
-      <!-- Hija 4: Cuadrícula 2x2 de plataformas -->
-      <nav class="disco-platforms" aria-label="Escuchar en otras plataformas">
-        <a rel="noopener noreferrer" href="https://youtube.com/playlist?list=OLAK5uy_mSCk6VCsCWSE2ynniVbegGuwla0H648zA&amp;si=SvkjTeu43qoangz7" target="_blank" title="YouTube">
-          <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1298/imagen_incrustada1.png" alt="YouTube" width="28" height="28">
+      <!-- Hija 4: Enlace institucional + cuadrícula 2x2 de plataformas -->
+      <div class="header-actions">
+        <a class="inst-link" rel="noopener noreferrer" href="https://empa-bue.infd.edu.ar/aula/prg_texto.cgi?wAccion=ver_texto&amp;id_texto=4609&amp;id_unidad=2000&amp;id_curso=173" target="_blank" title="Ficha en Campus EMPA">
+          <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1750/1852/imagen_incrustada1.png" alt="Campus EMPA">
         </a>
-        <a rel="noopener noreferrer" href="https://open.spotify.com/intl-es/album/7x3PM4tBMYWckTkzXLUJhb?si=XnWTMft8TW-1ljpKi_jkag" target="_blank" title="Spotify">
-          <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1296/imagen_incrustada1.png" alt="Spotify" width="24" height="24">
-        </a>
-        <a rel="noopener noreferrer" href="https://music.apple.com/ar/album/pescador-de-sue%C3%B1os-feat-nacho-abad-nicol%C3%A1s-mu-s%C3%A1nchez/1626338212" target="_blank" title="Apple Music">
-          <img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXeQG9BCQ21q_BqFqYBppVwEvURZP_TXvku0vAZSebfuwJ6dn9dye0i5ekr1jn8d5dVK3GyOJL8p0HTPUB5O7RQoVRCkn5ZoVwRibaJlqXffwVBR-rWCBNb6MXUaZncYuKj_Z0UKhw?key=7K4W5bR7fHGHLwDbBtmwiXgw" alt="Apple Music" width="58" height="14">
-        </a>
-        <a rel="noopener noreferrer" href="https://www.deezer.com/en/album/322289167" target="_blank" title="Deezer">
-          <img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXc5fwHJ2n1UvHsJWvN4ZKjwysiEkctcMaA-ms0qU3WX5dn-LyzQ1osqdbSGfKDtJps1ZcxOFyQ4gtiZvlqs4y06xB4XuERCxi2OW-OFMda_xcQTQaNpxqS5NMax4XQCtFqYigyl?key=7K4W5bR7fHGHLwDbBtmwiXgw" alt="Deezer" width="60" height="16">
-        </a>
-      </nav>
+        <nav class="disco-platforms" aria-label="Escuchar en otras plataformas">
+          <a rel="noopener noreferrer" href="https://youtube.com/playlist?list=OLAK5uy_lIAU_WcXYzvX42OU_KP9fWAQBuXGzn6Vg&amp;feature=shared" target="_blank" title="YouTube">
+            <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1298/imagen_incrustada1.png" alt="YouTube" width="25" height="25">
+          </a>
+          <a rel="noopener noreferrer" href="https://open.spotify.com/intl-es/album/4rNm9yGfU8FnF3AYKpcSxN?si=ur7nhvI5QCSEz9BgW4wLIg" target="_blank" title="Spotify">
+            <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1296/imagen_incrustada1.png" alt="Spotify" width="22" height="22">
+          </a>
+          <a rel="noopener noreferrer" href="https://music.apple.com/us/album/empa-orquesta-de-tango/1836000416" target="_blank" title="Apple Music">
+            <img src="https://empa-bue.infd.edu.ar/aula/archivos/repositorio/1250/1374/imagen_incrustada1.png" alt="Apple Music" width="42" height="auto">
+          </a>
+          <a rel="noopener noreferrer" href="https://link.deezer.com/s/311uE6D66iQQQikPfcKX8" target="_blank" title="Deezer">
+            <img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXe50921ir_PLpZk2VYKv2YTQjCV4GNMnABfgV5MbgfEpDUrLTG4ekhNVnHgdKBJRm4c09Ou_Z5hbhLdob2RrgnuLpR71YfuOlHRHcyuJBgRxc7lHM-ZYs0_30h_TIWiswqQCRO2jw?key=7K4W5bR7fHGHLwDbBtmwiXgw" alt="Deezer" width="50" height="14">
+          </a>
+        </nav>
+      </div>
 
     </header>
 
@@ -423,13 +573,14 @@
         <div id="yt-player"></div>
         <!-- Fachada inicial liviana con la miniatura del tema -->
         <button type="button" id="yt-facade" class="yt-facade" aria-label="Cargar y reproducir tema">
-          <img id="yt-facade-img" src="https://i.ytimg.com/vi/YIsso7dyQeA/hqdefault.jpg" alt="Vista previa del tema">
+          <img id="yt-facade-img" src="https://i.ytimg.com/vi/oxIiapS56CM/hqdefault.jpg" alt="Vista previa del tema">
           <span class="yt-facade-play">&#9654;</span>
         </button>
       </div>
       <div class="now-playing">
         <span class="np-label">Seleccionado</span>
-        <span class="np-title" id="np-title">01 &middot; Pescador de Sueños (04:13)</span>
+        <span class="np-title" id="np-title">01 &middot; A mis Viejos (03:50)</span>
+        <span class="np-authors" id="np-authors">Osvaldo Berlinghieri</span>
         <button type="button" id="main-play-btn" class="main-play-btn" aria-label="Reproducir" title="Reproducir">&#9654;</button>
       </div>
     </section>
@@ -437,21 +588,101 @@
     <!-- BLOQUE C: Lista de temas (renderizada dinámicamente) -->
     <section class="track-list" id="track-list" aria-label="Lista de temas"></section>
 
+    <!-- BLOQUE D: Créditos y Ficha técnica -->
+    <details id="creditos" class="credits-box" open>
+      <summary>Participaron en este Disco &mdash; Créditos y Ficha técnica</summary>
+      <div class="credits-grid">
+        <div class="credit-group">
+          <h4>Bandoneones</h4>
+          <ul>
+            <li>Bruno Ludueña</li>
+            <li>Eleonora Ferreyra</li>
+            <li>Yago Gramajo</li>
+            <li>Andrés Cáceres</li>
+            <li>Carlos Gómez</li>
+          </ul>
+        </div>
+        <div class="credit-group">
+          <h4>Violines</h4>
+          <ul>
+            <li>Martina Di Pierro</li>
+            <li>Macarena Viesti</li>
+            <li>Priscila Gallegos</li>
+            <li>Pétalo Selser</li>
+            <li>Nicolás Arguello</li>
+          </ul>
+        </div>
+        <div class="credit-group">
+          <h4>Viola / Violonchelo</h4>
+          <ul>
+            <li>Leonardo Abildgaard (Viola)</li>
+            <li>Gretel Hergenreder (Violonchelo)</li>
+          </ul>
+        </div>
+        <div class="credit-group">
+          <h4>Guitarras</h4>
+          <ul>
+            <li>Santiago Cerabona</li>
+            <li>Ignacio Infantino</li>
+            <li>Ricardo Cesar</li>
+            <li>Diego Szalko</li>
+            <li>Julián Nayar</li>
+          </ul>
+        </div>
+        <div class="credit-group">
+          <h4>Cantantes</h4>
+          <ul>
+            <li>Vincenzo Ciccale</li>
+            <li>Jessica Leventoux</li>
+            <li>Giuliana Lombardo</li>
+            <li>Clara Rosso</li>
+          </ul>
+        </div>
+        <div class="credit-group">
+          <h4>Piano</h4>
+          <ul>
+            <li>Leandro Fernández</li>
+            <li>Jonatan Jhones</li>
+          </ul>
+        </div>
+        <div class="credit-group">
+          <h4>Contrabajo / Bajo Eléctrico</h4>
+          <ul>
+            <li>Agustina Lucero (Contrabajo)</li>
+            <li>Gregorio Liut (Contrabajo)</li>
+            <li>Lucas Lafauci (Bajo Eléctrico)</li>
+          </ul>
+        </div>
+        <div class="credit-group">
+          <h4>Ficha técnica</h4>
+          <ul>
+            <li><strong>Arte de Tapa:</strong> Juan Lorenzo</li>
+            <li><strong>Diseño:</strong> Mónica Bohl</li>
+            <li><strong>Técnico de grabación:</strong> Danilo Di Pace</li>
+            <li><strong>Edición, Mezcla y Mastering:</strong> Javier Mazzarol</li>
+          </ul>
+        </div>
+      </div>
+      <p class="credits-footer">Grabado el 5 y 6 de Noviembre de 2024 en Estudio CMA de Avellaneda.</p>
+    </details>
+
   </main>
 
   <script>
     const TRACKS = [
-      { num: "01", title: "Pescador de Sueños", duration: "04:13", id: "YIsso7dyQeA" },
-      { num: "02", title: "Dónde quedó mi corazón", duration: "02:06", id: "Fh8eHJcHD2o" },
-      { num: "03", title: "Añatuya es un lugar", duration: "02:33", id: "Ms8w_qF9Kt8" },
-      { num: "04", title: "Vidala y vida", duration: "03:48", id: "7lDIMbw-MOs" },
-      { num: "05", title: "Taipero Poriajhu", duration: "02:42", id: "6DzNwteTwZM" },
-      { num: "06", title: "Huaynito del corazón", duration: "03:42", id: "dWyZTuKA288" },
-      { num: "07", title: "Zamba del Vuelo", duration: "02:42", id: "ZFrvDKILKW4" }
+      { num: "01", title: "A mis Viejos", authors: "Osvaldo Berlinghieri", duration: "03:50", id: "oxIiapS56CM" },
+      { num: "02", title: "Barrio San Telmo", authors: "Julio De Caro", duration: "04:01", id: "JTaTIUGV7B0" },
+      { num: "03", title: "La Canción de Bs As", authors: "A Maizani · O Cufaro · M Romero", duration: "02:41", id: "IzSULOHg-ww" },
+      { num: "04", title: "Empatango", authors: "Bruno Ludueña", duration: "02:41", id: "oxrSES4I0i0" },
+      { num: "05", title: "Uno", authors: "Mariano Mores · Enrique Santos Discépolo", duration: "03:52", id: "xMuji53VZQ8" },
+      { num: "06", title: "Intermezzo", authors: "Oscar de la Fuente", duration: "03:07", id: "10dGNygrLtA" },
+      { num: "07", title: "Nido Gaucho", authors: "Carlos Di Sarli · Héctor Marcó", duration: "03:17", id: "CGTHJ74_u7Y" },
+      { num: "08", title: "Qué me van a hablar de amor", authors: "Homero Expósito · Héctor Stamponi", duration: "03:33", id: "es_RZ0uWzHQ" }
     ];
 
     const listEl = document.getElementById("track-list");
     const npTitleEl = document.getElementById("np-title");
+    const npAuthorsEl = document.getElementById("np-authors");
     const mainPlayBtn = document.getElementById("main-play-btn");
     const ytFacade = document.getElementById("yt-facade");
     const ytFacadeImg = document.getElementById("yt-facade-img");
@@ -483,7 +714,10 @@
         row.innerHTML = `
           <div class="track-left">
             <span class="track-num">${track.num}</span>
-            <span class="track-name" title="${track.title}">${track.title}</span>
+            <div class="track-meta">
+              <span class="track-name" title="${track.title}">${track.title}</span>
+              <span class="track-authors" title="${track.authors}">${track.authors}</span>
+            </div>
           </div>
           <div class="track-right">
             <span class="track-duration">${track.duration}</span>
@@ -526,6 +760,7 @@
       activeIndex = idx;
       const track = TRACKS[idx];
       npTitleEl.textContent = `${track.num} · ${track.title} (${track.duration})`;
+      npAuthorsEl.textContent = track.authors;
     }
 
     function requestPlay(idx) {
@@ -540,9 +775,9 @@
         return;
       }
 
-      // Guarda el tema solicitado y muestra aviso de carga
       pendingPlayIndex = idx;
       npTitleEl.textContent = "Cargando audio...";
+      npAuthorsEl.textContent = "";
       mainPlayBtn.textContent = ICON_LOADING;
       mainPlayBtn.classList.add("is-loading");
       mainPlayBtn.setAttribute("aria-label", "Cargando audio");
