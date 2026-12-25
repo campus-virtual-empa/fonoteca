@@ -156,6 +156,10 @@
     }
 
     .disco-artist {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
       font-size: 0.9rem;
       font-weight: bold;
       color: #3f4880;
@@ -767,7 +771,7 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxFWYI9OdE6aNZg7cZlMp17aJ-pN2V0PmgIuCVBoJPXM4Bm3C5_2ENzy7rXwS7RwWIo/exec";
+    const API_URL = "[suspicious link removed]";
     const DEFAULT_DISCO_ID = "empa0001";
 
     const statusBanner = document.getElementById("status-banner");
@@ -958,8 +962,40 @@
       const interpretes = disco.interpretes || [];
       const badgeLabel = appConfig.textoBadgeDocente || "Docente EMPA";
 
-      artistEl.textContent = interpretes.length ? interpretes[0].nombre : "";
-      artistEl.style.display = interpretes.length ? "block" : "none";
+      artistEl.innerHTML = "";
+      if (interpretes.length) {
+        const primero = interpretes[0];
+
+        const nomSpan = document.createElement("span");
+        nomSpan.textContent = primero.nombre;
+        artistEl.appendChild(nomSpan);
+
+        if (primero.rol) {
+          const dot = document.createElement("span");
+          dot.className = "role-dot";
+          dot.textContent = "·";
+          artistEl.appendChild(dot);
+
+          const desc = document.createElement("span");
+          desc.className = "role-desc";
+          desc.style.fontWeight = "normal";
+          desc.textContent = replaceDashesWithDots(primero.rol);
+          artistEl.appendChild(desc);
+        }
+
+        if (primero.esDocente) {
+          const badge = document.createElement("button");
+          badge.type = "button";
+          badge.className = "badge-docente-btn";
+          badge.textContent = `${badgeLabel} ⓘ`;
+          badge.addEventListener("click", () => openDocenteModal(primero));
+          artistEl.appendChild(badge);
+        }
+
+        artistEl.style.display = "flex";
+      } else {
+        artistEl.style.display = "none";
+      }
 
       performersEl.innerHTML = "";
       interpretes.slice(1).forEach((item) => {
