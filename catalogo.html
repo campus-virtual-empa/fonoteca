@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fonoteca Virtual EMPA — Catálogo</title>
+  <style>
+    :root {
+      --bg: #f8f9fd;
+      --surface: #ffffff;
+      --lavender: #eee4f5;
+      --periwinkle: #e8ebff;
+      --mint: #d9ead3;
+      --sky: #b4dfef;
+      --text: #2c3040;
+      --muted: #646a7d;
+      --border: #dfe4f0;
+      --badge-doc-bg: #e8ebff;
+      --badge-doc-text: #2e3b6e;
+      --badge-doc-hist-bg: #eee4f5;
+      --badge-doc-hist-text: #4d3563;
+      --badge-form-bg: #d9ead3;
+      --badge-form-text: #28522e;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(44, 48, 64, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* Cabecera */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, var(--periwinkle), var(--lavender));
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface);
+      display: none;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .meta-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Buscador + Pestañas */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(180, 223, 239, 0.45);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--sky);
+      color: #163a49;
+      border-color: transparent;
+    }
+
+    /* Barra A-Z con scroll horizontal móvil */
+    .az-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding: 4px 2px 10px;
+      margin-bottom: 12px;
+    }
+
+    .az-btn {
+      flex: 0 0 auto;
+      min-width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+
+    .az-btn.active {
+      background: var(--lavender);
+      color: #3f2857;
+      border-color: transparent;
+    }
+
+    .az-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* Grilla de Discos */
+    .discos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .disco-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+
+    .disco-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .disco-cover {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: var(--periwinkle);
+      display: block;
+    }
+
+    .disco-info {
+      padding: 10px 12px 12px;
+    }
+
+    .disco-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .disco-anio {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Tarjetas de Intérpretes */
+    .personas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .persona-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .persona-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .persona-nombre {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .persona-discos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-disco {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 6px 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-decoration: none;
+      color: inherit;
+      font-size: 0.84rem;
+      max-width: 100%;
+    }
+
+    .mini-disco img {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--periwinkle);
+      flex-shrink: 0;
+    }
+
+    .mini-disco span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    /* Instrumentos */
+    .instrumentos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .inst-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .inst-card:hover {
+      background: var(--periwinkle);
+    }
+
+    .inst-nombre {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .inst-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Sellos únicos */
+    .sello-btn {
+      border: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    .sello-docencia {
+      background: var(--badge-doc-bg);
+      color: var(--badge-doc-text);
+    }
+
+    .sello-docencia-hist {
+      background: var(--badge-doc-hist-bg);
+      color: var(--badge-doc-hist-text);
+    }
+
+    .sello-formacion {
+      background: var(--badge-form-bg);
+      color: var(--badge-form-text);
+    }
+
+    /* Paginación */
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .load-more-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .load-more-btn:hover {
+      background: var(--periwinkle);
+    }
+
+    /* Estado vacío / carga */
+    .estado {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Modal institucional */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 48, 64, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 400px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(44, 48, 64, 0.16);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--bg);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .modal-text {
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .modal-detail {
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .modal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sky);
+      color: #163a49;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 600px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .discos-grid {
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="brand">
+        <img id="iconoCampus" alt="EMPA" />
+        <div>
+          <h1>Fonoteca Virtual EMPA</h1>
+          <p>Catálogo de discos, intérpretes e instrumentos</p>
+        </div>
+      </div>
+      <div class="meta-count" id="metaCount">Cargando…</div>
+    </header>
+
+    <section class="controls">
+      <div class="search-box">
+        <input
+          type="search"
+          id="buscador"
+          placeholder="Buscar por disco, intérprete o instrumento…"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-vista="discos" role="tab">Discos</button>
+        <button class="tab-btn" data-vista="interpretes" role="tab">Intérpretes (A–Z)</button>
+        <button class="tab-btn" data-vista="instrumentos" role="tab">Instrumentos</button>
+      </div>
+    </section>
+
+    <nav class="az-bar" id="azBar" style="display:none;" aria-label="Índice alfabético"></nav>
+
+    <main id="contenido">
+      <div class="estado">Cargando catálogo…</div>
+    </main>
+
+    <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+      <button class="load-more-btn" id="loadMoreBtn">Ver más</button>
+    </div>
+  </div>
+
+  <!-- Modal de sello institucional -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle"></div>
+        <button class="modal-close" id="modalClose" aria-label="Cerrar">×</button>
+      </div>
+      <p class="modal-text" id="modalText"></p>
+      <div class="modal-detail" id="modalDetail"></div>
+      <a class="modal-link" id="modalLink" target="_blank" rel="noopener noreferrer" style="display:none;">
+        Bio / Web ↗
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Textos institucionales fijos en código
+    const TEXTOS_MODAL = {
+      DOCENCIA_SI: 'Intérprete actualmente a cargo de cátedras en nuestra Escuela.',
+      DOCENCIA_NO: 'Intérprete que integró el equipo docente de nuestra Escuela.',
+      FORMACION: 'Intérprete con trayectoria académica en nuestra Escuela.'
+    };
+
+    const POR_PAGINA = 24;
+    const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+    const estado = {
+      discos: [],
+      personas: {},
+      interpretesIdx: [],
+      instrumentosIdx: [],
+      vista: 'discos',
+      consulta: '',
+      letraActiva: 'A',
+      limite: POR_PAGINA
+    };
+
+    const els = {
+      iconoCampus: document.getElementById('iconoCampus'),
+      metaCount: document.getElementById('metaCount'),
+      buscador: document.getElementById('buscador'),
+      azBar: document.getElementById('azBar'),
+      contenido: document.getElementById('contenido'),
+      loadMoreWrap: document.getElementById('loadMoreWrap'),
+      loadMoreBtn: document.getElementById('loadMoreBtn'),
+      modalBackdrop: document.getElementById('modalBackdrop'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalText: document.getElementById('modalText'),
+      modalDetail: document.getElementById('modalDetail'),
+      modalLink: document.getElementById('modalLink'),
+      modalClose: document.getElementById('modalClose')
+    };
+
+    function normalizar(texto) {
+      return String(texto || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function primeraLetra(texto) {
+      const n = normalizar(texto);
+      if (!n) return '#';
+      const c = n.charAt(0).toUpperCase();
+      return /^[A-Z]$/.test(c) ? c : '#';
+    }
+
+    function escaparHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function construirIndices() {
+      const mapInt = new Map();
+      const mapInst = new Map();
+
+      estado.discos.forEach(disco => {
+        (disco.interpretes || []).forEach(it => {
+          const nombre = String(it.nombre || '').trim();
+          const inst = String(it.instrumento || '').trim();
+
+          if (nombre) {
+            const key = normalizar(nombre);
+            if (!mapInt.has(key)) {
+              mapInt.set(key, {
+                clave: key,
+                nombre,
+                letra: primeraLetra(nombre),
+                discos: []
+              });
+            }
+            const entry = mapInt.get(key);
+            if (!entry.discos.some(d => d.id === disco.id)) {
+              entry.discos.push({
+                id: disco.id,
+                titulo: disco.titulo,
+                anio: disco.anio,
+                tapa: disco.tapa
+              });
+            }
+          }
+
+          if (inst) {
+            const keyI = normalizar(inst);
+            if (!mapInst.has(keyI)) {
+              mapInst.set(keyI, {
+                nombre: inst,
+                clave: keyI,
+                discosIds: new Set()
+              });
+            }
+            mapInst.get(keyI).discosIds.add(disco.id);
+          }
+        });
+      });
+
+      estado.interpretesIdx = Array.from(mapInt.values())
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+      estado.instrumentosIdx = Array.from(mapInst.values())
+        .map(item => ({ nombre: item.nombre, clave: item.clave, cantidad: item.discosIds.size }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    }
+
+    function infoSello(claveNormalizada) {
+      const p = estado.personas[claveNormalizada];
+      if (!p) return null;
+
+      if (p.vinculo === 'DOCENCIA') {
+        if (p.estado === 'SI') {
+          return {
+            etiqueta: 'Docencia EMPA',
+            clase: 'sello-docencia',
+            texto: TEXTOS_MODAL.DOCENCIA_SI,
+            catedraArea: p.catedraArea || '',
+            enlaceBio: p.enlaceBio || ''
+          };
+        }
+        return {
+          etiqueta: 'Docencia EMPA',
+          clase: 'sello-docencia-hist',
+          texto: TEXTOS_MODAL.DOCENCIA_NO,
+          catedraArea: p.catedraArea || '',
+          enlaceBio: p.enlaceBio || ''
+        };
+      }
+
+      if (p.vinculo === 'FORMACION') {
+        return {
+          etiqueta: 'Formación EMPA',
+          clase: 'sello-formacion',
+          texto: TEXTOS_MODAL.FORMACION,
+          catedraArea: '',
+          enlaceBio: p.enlaceBio || ''
+        };
+      }
+
+      return null;
+    }
+
+    function abrirModal(nombre, sello) {
+      els.modalTitle.textContent = nombre;
+      els.modalText.textContent = sello.texto;
+
+      if (sello.catedraArea) {
+        els.modalDetail.textContent = sello.catedraArea;
+        els.modalDetail.style.display = 'block';
+      } else {
+        els.modalDetail.style.display = 'none';
+      }
+
+      if (sello.enlaceBio) {
+        els.modalLink.href = sello.enlaceBio;
+        els.modalLink.style.display = 'inline-flex';
+      } else {
+        els.modalLink.style.display = 'none';
+      }
+
+      els.modalBackdrop.classList.add('open');
+    }
+
+    function cerrarModal() {
+      els.modalBackdrop.classList.remove('open');
+    }
+
+    function renderBarraAZ() {
+      if (estado.vista !== 'interpretes' || estado.consulta) {
+        els.azBar.style.display = 'none';
+        return;
+      }
+
+      const disponibles = new Set(estado.interpretesIdx.map(i => i.letra));
+      const botones = LETRAS.map(l => {
+        const active = estado.letraActiva === l ? 'active' : '';
+        const dis = !disponibles.has(l) ? 'disabled' : '';
+        return `<button class="az-btn ${active}" data-letra="${l}" ${dis}>${l}</button>`;
+      }).join('');
+
+      els.azBar.innerHTML = botones;
+      els.azBar.style.display = 'flex';
+    }
+
+    function renderDiscos(q) {
+      const filtrados = q
+        ? estado.discos.filter(d => {
+            if (normalizar(d.titulo).includes(q)) return true;
+            if (String(d.anio || '').includes(q)) return true;
+            return (d.interpretes || []).some(it =>
+              normalizar(it.nombre).includes(q) || normalizar(it.instrumento).includes(q)
+            );
+          })
+        : estado.discos;
+
+      if (!filtrados.length) {
+        els.contenido.innerHTML = '<div class="estado">No se encontraron discos para esa búsqueda.</div>';
+        els.loadMoreWrap.style.display = 'none';
+        return;
+      }
+
+      const visibles = filtrados.slice(0, estado.limite);
+      const html = visibles.map(d => `
+        <a class="disco-card" href="index.html?id=${encodeURIComponent(d.id)}&desde=discos">
+          <img class="disco-cover" src="${escaparHtml(d.tapa)}" alt="${escaparHtml(d.titulo)}" loading="lazy" />
+          <div class="disco-info">
+            <div class="disco-title">${escaparHtml(d.titulo)}</div>
+            <div class="disco-anio">${escaparHtml(d.anio || '')}</div>
+          </div>
+        </a>
+      `).join('');
+
+      els.contenido.innerHTML = `<div class="discos-grid">${html}</div>`;
+      els.loadMoreWrap.style.display = filtrados.length > estado.limite ? 'flex' : 'none';
+    }
+
+    function renderInterpretes(q) {
+      const filtrados = q
+        ? estado.interpretesIdx.filter(i => normalizar(i.nombre).includes(q))
+        : estado.interpretesIdx.filter(i => i.letra === estado.letraActiva);
+
+      if (!filtrados.length) {
+        const msg = q
+          ? 'No se encontraron intérpretes para esa búsqueda.'
+          : `No hay intérpretes registrados con la letra ${estado.letraActiva}.`;
+        els.contenido.innerHTML = `<div class="estado">${msg}</div>`;
+        els.loadMoreWrap.style.display = 'none';
+        return;
+      }
+
+      const visibles = filtrados.slice(0, estado.limite);
+      const html = visibles.map(item => {
+        const sello = infoSello(item.clave);
+        const selloHtml = sello
+          ? `<button class="sello-btn ${sello.clase}" data-clave="${escaparHtml(item.clave)}" data-nombre="${escaparHtml(item.nombre)}">${sello.etiqueta}</button>`
+          : '';
+
+        const discosHtml = item.discos.map(d => `
+          <a class="mini-disco" href="index.html?id=${encodeURIComponent(d.id)}&desde=interpretes">
+            <img src="${escaparHtml(d.tapa)}" alt="${escaparHtml(d.titulo)}" loading="lazy" />
+            <span>${escaparHtml(d.titulo)}${d.anio ? ' (' + escaparHtml(d.anio) + ')' : ''}</span>
+          </a>
+        `).join('');
+
+        return `
+          <article class="persona-card">
+            <div class="persona-head">
+              <div class="persona-nombre">${escaparHtml(item.nombre)}</div>
+              ${selloHtml}
+            </div>
+            <div class="persona-discos">${discosHtml}</div>
+          </article>
+        `;
+      }).join('');
+
+      els.contenido.innerHTML = `<div class="personas-list">${html}</div>`;
+      els.loadMoreWrap.style.display = filtrados.length > estado.limite ? 'flex' : 'none';
+    }
+
+    function renderInstrumentos(q) {
+      const filtrados = q
+        ? estado.instrumentosIdx.filter(i => normalizar(i.nombre).includes(q))
+        : estado.instrumentosIdx;
+
+      if (!filtrados.length) {
+        els.contenido.innerHTML = '<div class="estado">No se encontraron instrumentos para esa búsqueda.</div>';
+        els.loadMoreWrap.style.display = 'none';
+        return;
+      }
+
+      const visibles = filtrados.slice(0, estado.limite);
+      const html = visibles.map(inst => `
+        <button class="inst-card" data-inst="${escaparHtml(inst.nombre)}">
+          <div class="inst-nombre">${escaparHtml(inst.nombre)}</div>
+          <div class="inst-count">${inst.cantidad} ${inst.cantidad === 1 ? 'disco' : 'discos'}</div>
+        </button>
+      `).join('');
+
+      els.contenido.innerHTML = `<div class="instrumentos-grid">${html}</div>`;
+      els.loadMoreWrap.style.display = filtrados.length > estado.limite ? 'flex' : 'none';
+    }
+
+    function render() {
+      const q = normalizar(estado.consulta);
+      renderBarraAZ();
+
+      if (estado.vista === 'discos') {
+        renderDiscos(q);
+      } else if (estado.vista === 'interpretes') {
+        renderInterpretes(q);
+      } else {
+        renderInstrumentos(q);
+      }
+    }
+
+    // Eventos
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        estado.vista = btn.dataset.vista;
+        estado.limite = POR_PAGINA;
+        render();
+      });
+    });
+
+    els.buscador.addEventListener('input', e => {
+      estado.consulta = e.target.value;
+      estado.limite = POR_PAGINA;
+      render();
+    });
+
+    els.azBar.addEventListener('click', e => {
+      const btn = e.target.closest('.az-btn');
+      if (!btn || btn.disabled) return;
+      estado.letraActiva = btn.dataset.letra;
+      estado.limite = POR_PAGINA;
+      render();
+    });
+
+    els.loadMoreBtn.addEventListener('click', () => {
+      estado.limite += POR_PAGINA;
+      render();
+    });
+
+    els.contenido.addEventListener('click', e => {
+      const selloBtn = e.target.closest('.sello-btn');
+      if (selloBtn) {
+        const sello = infoSello(selloBtn.dataset.clave);
+        if (sello) abrirModal(selloBtn.dataset.nombre, sello);
+        return;
+      }
+
+      const instBtn = e.target.closest('.inst-card');
+      if (instBtn) {
+        els.buscador.value = instBtn.dataset.inst;
+        estado.consulta = instBtn.dataset.inst;
+        estado.vista = 'discos';
+        estado.limite = POR_PAGINA;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.vista === 'discos');
+        });
+        render();
+      }
+    });
+
+    els.modalClose.addEventListener('click', cerrarModal);
+    els.modalBackdrop.addEventListener('click', e => {
+      if (e.target === els.modalBackdrop) cerrarModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') cerrarModal();
+    });
+
+    // Carga inicial
+    async function iniciar() {
+      try {
+        const res = await fetch('./catalogo.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se pudo cargar catalogo.json');
+        const data = await res.json();
+
+        estado.discos = Array.isArray(data.discos) ? data.discos : [];
+        estado.personas = data.personas || {};
+
+        if (data.config && data.config.iconoCampus) {
+          els.iconoCampus.src = data.config.iconoCampus;
+          els.iconoCampus.style.display = 'block';
+        }
+
+        construirIndices();
+
+        // Ordenar discos por año descendente (si existe)
+        estado.discos.sort((a, b) => (Number(b.anio) || 0) - (Number(a.anio) || 0));
+
+        // Arrancar en la letra A (o la primera disponible si no hubiera ninguno con A)
+        if (!estado.interpretesIdx.some(i => i.letra === 'A') && estado.interpretesIdx.length) {
+          estado.letraActiva = estado.interpretesIdx[0].letra;
+        }
+
+        els.metaCount.textContent = `${estado.discos.length} discos · ${estado.interpretesIdx.length} intérpretes`;
+        render();
+      } catch (err) {
+        els.metaCount.textContent = 'Error';
+        els.contenido.innerHTML = '<div class="estado">No se pudo cargar el catálogo. Verificá que catalogo.json esté en la misma carpeta.</div>';
+      }
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
