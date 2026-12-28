@@ -30,7 +30,37 @@
       overflow: hidden;
     }
 
-    /* Estado de carga con Anacleta (mismo diseño que Biblioteca) */
+    /* Cabecera institucional */
+    .campus-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #d5daf5;
+    }
+
+    .campus-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #3f4880;
+      text-decoration: none;
+    }
+
+    .campus-brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      background-color: #ffffff;
+      display: none;
+    }
+
+    /* Estado de carga con Anacleta */
     .status-banner {
       display: flex;
       align-items: center;
@@ -266,7 +296,8 @@
     }
 
     .badge-docente-btn,
-    .credits-modal-trigger {
+    .credits-modal-trigger,
+    .back-catalog-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -280,23 +311,63 @@
       border-radius: 999px;
       padding: 2px 8px;
       cursor: pointer;
+      text-decoration: none;
       transition: background-color 0.15s ease;
     }
 
     .badge-docente-btn:hover,
-    .credits-modal-trigger:hover {
+    .credits-modal-trigger:hover,
+    .back-catalog-link:hover {
       background-color: #e2d3ee;
+    }
+
+    .badge-docente-btn.is-docencia-activa {
+      background-color: #dee4ff;
+      border-color: #c2ccf2;
+      color: #2e3b6e;
+    }
+
+    .badge-docente-btn.is-docencia-activa:hover {
+      background-color: #d2dafc;
+    }
+
+    .badge-docente-btn.is-docencia-hist {
+      background-color: #eee4f5;
+      border-color: #d5c5e3;
+      color: #4d3563;
+    }
+
+    .badge-docente-btn.is-formacion {
+      background-color: #d9ead3;
+      border-color: #c2dbb9;
+      color: #28522e;
+    }
+
+    .badge-docente-btn.is-formacion:hover {
+      background-color: #cce2c4;
     }
 
     .header-bottom-bar {
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-top: 2px;
     }
 
     .credits-modal-trigger {
       font-style: italic;
+    }
+
+    .back-catalog-link {
+      background-color: #ffffff;
+      border-color: #c9cff2;
+      color: #3f4880;
+    }
+
+    .back-catalog-link:hover {
+      background-color: #dee2ff;
     }
 
     /* BLOQUE B: Visor nativo único + datos del tema seleccionado */
@@ -507,6 +578,70 @@
       background-color: #3f4880;
     }
 
+    /* BLOQUE D: Otros discos del mismo intérprete */
+    .otros-discos {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #c9cff2;
+    }
+
+    .otros-titulo {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #3f4880;
+      margin-bottom: 10px;
+    }
+
+    .otros-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .otro-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #dee2ff;
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-decoration: none;
+      color: #222640;
+      transition: background-color 0.15s ease;
+    }
+
+    .otro-card:hover {
+      background-color: #d2dafc;
+    }
+
+    .otro-card img {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background-color: #ffffff;
+    }
+
+    .otro-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .otro-nombre {
+      font-size: 0.78rem;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .otro-anio {
+      font-size: 0.7rem;
+      color: #555a7a;
+    }
+
     /* MODALES / POP-UPS */
     .modal-overlay {
       position: fixed;
@@ -621,11 +756,17 @@
     }
 
     .docente-bio-link {
-      display: inline-block;
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: #5560a3;
-      text-decoration: underline;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: #b4dfef;
+      color: #163a49;
+      font-size: 0.82rem;
+      font-weight: bold;
+      text-decoration: none;
     }
 
     /* Responsive móvil */
@@ -727,6 +868,15 @@
     </div>
 
     <div id="app-content" class="is-hidden">
+      <!-- Cabecera institucional + retorno contextual -->
+      <div class="campus-bar">
+        <a id="campus-brand" class="campus-brand" href="catalogo.html">
+          <img id="campus-icon" src="" alt="EMPA">
+          <span>Entorno Virtual EMPA</span>
+        </a>
+        <a id="back-catalog-top" class="back-catalog-link" href="catalogo.html">← Catálogo</a>
+      </div>
+
       <!-- BLOQUE A: Cabecera equilibrada -->
       <header class="disco-header">
         <div class="header-cover">
@@ -768,12 +918,18 @@
       <!-- BLOQUE B2: Plan B embebido Bandcamp (solo si no hay YouTube) -->
       <section class="bandcamp-stage is-hidden" id="bandcamp-stage" aria-label="Reproductor Bandcamp"></section>
 
-      <!-- BLOQUE C: Lista de temas (difuminada sin botones hasta el primer Play) -->
+      <!-- BLOQUE C: Lista de temas -->
       <section class="track-list is-locked" id="track-list" aria-label="Lista de temas"></section>
+
+      <!-- BLOQUE D: Otros discos (asincrónico desde catalogo.json) -->
+      <section class="otros-discos is-hidden" id="otros-discos" aria-label="Otros discos">
+        <div class="otros-titulo">Otros discos en la Fonoteca</div>
+        <div class="otros-grid" id="otros-grid"></div>
+      </section>
     </div>
   </main>
 
-  <!-- MODAL: Créditos y Ficha (lila pastel suave) -->
+  <!-- MODAL: Créditos y Ficha -->
   <div id="modal-ficha" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-ficha-title">
     <div class="modal-card modal-card--ficha">
       <div class="modal-header">
@@ -784,11 +940,11 @@
     </div>
   </div>
 
-  <!-- MODAL: Docente EMPA -->
+  <!-- MODAL: Sello institucional EMPA -->
   <div id="modal-docente" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-docente-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="modal-docente-title" class="modal-title">Docente de la EMPA</h3>
+        <h3 id="modal-docente-title" class="modal-title">Docencia EMPA</h3>
         <button type="button" class="modal-close" data-close-modal="modal-docente" aria-label="Cerrar">&times;</button>
       </div>
       <div id="modal-docente-body" class="modal-body"></div>
@@ -801,9 +957,18 @@
     const API_URL = "https://" + GAS_HOST + "/" + GAS_PATH;
     const DEFAULT_DISCO_ID = "empa0001";
 
+    // Textos institucionales fijos en código
+    const TEXTOS_MODAL = {
+      DOCENCIA_SI: "Intérprete actualmente a cargo de cátedras en nuestra Escuela.",
+      DOCENCIA_NO: "Intérprete que integró el equipo docente de nuestra Escuela.",
+      FORMACION: "Intérprete con trayectoria académica en nuestra Escuela."
+    };
+
     const statusBanner = document.getElementById("status-banner");
     const loaderTexto = document.getElementById("loader-texto");
     const appContent = document.getElementById("app-content");
+    const campusIconEl = document.getElementById("campus-icon");
+    const backCatalogTopEl = document.getElementById("back-catalog-top");
     const coverEl = document.getElementById("disco-cover");
     const titleEl = document.getElementById("disco-title");
     const titleDotEl = document.getElementById("disco-title-dot");
@@ -817,6 +982,8 @@
     const listEl = document.getElementById("track-list");
     const npTitleEl = document.getElementById("np-title");
     const npAuthorsEl = document.getElementById("np-authors");
+    const otrosDiscosEl = document.getElementById("otros-discos");
+    const otrosGridEl = document.getElementById("otros-grid");
 
     const ICON_PLAY = "▶";
     const ICON_PAUSE = "❚❚";
@@ -832,9 +999,28 @@
     let progressTimer = null;
     let consecutiveErrors = 0;
 
-    function getDiscoId() {
+    function getParams() {
       const params = new URLSearchParams(window.location.search);
-      return (params.get("disco") || params.get("id") || DEFAULT_DISCO_ID).trim();
+      return {
+        id: (params.get("disco") || params.get("id") || DEFAULT_DISCO_ID).trim(),
+        desde: (params.get("desde") || "").trim().toLowerCase()
+      };
+    }
+
+    function getCatalogoBackUrl(desde) {
+      if (desde === "interpretes" || desde === "instrumentos" || desde === "discos") {
+        return `catalogo.html?vista=${encodeURIComponent(desde)}`;
+      }
+      return "catalogo.html";
+    }
+
+    function normalizarTexto(texto) {
+      return String(texto || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
     }
 
     function escapeHtml(str) {
@@ -849,6 +1035,38 @@
       return String(str || "").replace(/\s*[—–]\s*/g, " · ");
     }
 
+    function getSelloInfo(interprete) {
+      if (!interprete || !interprete.vinculo) return null;
+
+      if (interprete.vinculo === "DOCENCIA") {
+        if (interprete.estado === "SI") {
+          return {
+            etiqueta: "Docencia EMPA",
+            clase: "is-docencia-activa",
+            titulo: "Docencia EMPA",
+            texto: TEXTOS_MODAL.DOCENCIA_SI
+          };
+        }
+        return {
+          etiqueta: "Docencia EMPA",
+          clase: "is-docencia-hist",
+          titulo: "Docencia EMPA",
+          texto: TEXTOS_MODAL.DOCENCIA_NO
+        };
+      }
+
+      if (interprete.vinculo === "FORMACION") {
+        return {
+          etiqueta: "Formación EMPA",
+          clase: "is-formacion",
+          titulo: "Formación EMPA",
+          texto: TEXTOS_MODAL.FORMACION
+        };
+      }
+
+      return null;
+    }
+
     function findNextPlayableIndex(fromIdx) {
       for (let i = fromIdx + 1; i < TRACKS.length; i++) {
         if (TRACKS[i] && TRACKS[i].id) return i;
@@ -856,7 +1074,7 @@
       return -1;
     }
 
-    /* -------- Reloj progresivo en tiempo real (desde 00:00) -------- */
+    /* -------- Reloj progresivo en tiempo real -------- */
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(Number(sec) || 0));
       const m = Math.floor(s / 60);
@@ -892,6 +1110,13 @@
       }
     }
 
+    // Pausar audio en móvil si se oculta la pestaña o se sale de la vista
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && player && playerReady && isPlaying) {
+        player.pauseVideo();
+      }
+    });
+
     /* -------- Modales -------- */
     function openModal(id) {
       const el = document.getElementById(id);
@@ -919,18 +1144,18 @@
       }
     });
 
-    function openDocenteModal(interprete) {
+    function openDocenteModal(interprete, sello) {
       const title = document.getElementById("modal-docente-title");
       const body = document.getElementById("modal-docente-body");
-      title.textContent = appConfig.popupDocenteTitulo || "Docente de la EMPA";
+      title.textContent = sello.titulo;
 
       let html = `<p><strong>${escapeHtml(interprete.nombre)}</strong></p>`;
-      html += `<p style="margin-top:6px;">${escapeHtml(appConfig.popupDocenteTexto || "Intérprete que forma parte del cuerpo docente de la Escuela de Música Popular de Avellaneda.")}</p>`;
+      html += `<p style="margin-top:6px;">${escapeHtml(sello.texto)}</p>`;
       if (interprete.catedraArea) {
         html += `<p class="docente-meta">Cátedra / Área: ${escapeHtml(interprete.catedraArea)}</p>`;
       }
       if (interprete.enlaceBio) {
-        html += `<a class="docente-bio-link" href="${escapeHtml(interprete.enlaceBio)}" target="_blank" rel="noopener noreferrer">Ver biografía</a>`;
+        html += `<a class="docente-bio-link" href="${escapeHtml(interprete.enlaceBio)}" target="_blank" rel="noopener noreferrer">Bio / Web ↗</a>`;
       }
       body.innerHTML = html;
       openModal("modal-docente");
@@ -987,7 +1212,14 @@
     }
 
     /* -------- Renderizado desde el JSON -------- */
-    function renderHeader(disco) {
+    function renderHeader(disco, backUrl) {
+      backCatalogTopEl.href = backUrl;
+
+      if (appConfig.iconoCampus) {
+        campusIconEl.src = appConfig.iconoCampus;
+        campusIconEl.style.display = "block";
+      }
+
       const tituloLimpio = replaceDashesWithDots(disco.titulo || "");
       document.title = `${tituloLimpio} · Fonoteca EMPA`;
       coverEl.src = disco.tapa || appConfig.tapaFallback || "";
@@ -997,7 +1229,6 @@
       titleDotEl.style.display = disco.anio ? "inline" : "none";
 
       const interpretes = disco.interpretes || [];
-      const badgeLabel = appConfig.textoBadgeDocente || "Docente EMPA";
 
       artistEl.innerHTML = "";
       if (interpretes.length) {
@@ -1019,12 +1250,13 @@
           artistEl.appendChild(desc);
         }
 
-        if (primero.esDocente) {
+        const selloPrimero = getSelloInfo(primero);
+        if (selloPrimero) {
           const badge = document.createElement("button");
           badge.type = "button";
-          badge.className = "badge-docente-btn";
-          badge.textContent = `${badgeLabel} ⓘ`;
-          badge.addEventListener("click", () => openDocenteModal(primero));
+          badge.className = `badge-docente-btn ${selloPrimero.clase}`;
+          badge.textContent = `${selloPrimero.etiqueta} ⓘ`;
+          badge.addEventListener("click", () => openDocenteModal(primero, selloPrimero));
           artistEl.appendChild(badge);
         }
 
@@ -1055,12 +1287,13 @@
           row.appendChild(desc);
         }
 
-        if (item.esDocente) {
+        const selloItem = getSelloInfo(item);
+        if (selloItem) {
           const badge = document.createElement("button");
           badge.type = "button";
-          badge.className = "badge-docente-btn";
-          badge.textContent = `${badgeLabel} ⓘ`;
-          badge.addEventListener("click", () => openDocenteModal(item));
+          badge.className = `badge-docente-btn ${selloItem.clase}`;
+          badge.textContent = `${selloItem.etiqueta} ⓘ`;
+          badge.addEventListener("click", () => openDocenteModal(item, selloItem));
           row.appendChild(badge);
         }
 
@@ -1112,6 +1345,44 @@
           nav.appendChild(a);
         });
         actionsEl.appendChild(nav);
+      }
+    }
+
+    async function cargarOtrosDiscos(discoActualId, interpretesActuales, desde) {
+      if (!interpretesActuales.length) return;
+      try {
+        const res = await fetch("./catalogo.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const discos = Array.isArray(data.discos) ? data.discos : [];
+
+        const nombresSet = new Set(
+          interpretesActuales.map((i) => normalizarTexto(i.nombre)).filter(Boolean)
+        );
+
+        const relacionados = discos.filter((d) => {
+          if (d.id === discoActualId) return false;
+          return (d.interpretes || []).some((it) =>
+            nombresSet.has(normalizarTexto(it.nombre))
+          );
+        });
+
+        if (!relacionados.length) return;
+
+        const qsDesde = desde ? `&desde=${encodeURIComponent(desde)}` : "";
+        otrosGridEl.innerHTML = relacionados.slice(0, 8).map((d) => `
+          <a class="otro-card" href="index.html?id=${encodeURIComponent(d.id)}${qsDesde}">
+            <img src="${escapeHtml(d.tapa)}" alt="${escapeHtml(d.titulo)}" loading="lazy">
+            <div class="otro-meta">
+              <span class="otro-nombre">${escapeHtml(d.titulo)}</span>
+              <span class="otro-anio">${escapeHtml(d.anio || "")}</span>
+            </div>
+          </a>
+        `).join("");
+
+        otrosDiscosEl.classList.remove("is-hidden");
+      } catch (_e) {
+        // Silencioso si no se puede leer catalogo.json
       }
     }
 
@@ -1279,7 +1550,9 @@
 
     /* -------- Inicialización -------- */
     async function init() {
-      const discoId = getDiscoId();
+      const { id: discoId, desde } = getParams();
+      const backUrl = getCatalogoBackUrl(desde);
+
       try {
         const res = await fetch(`${API_URL}?id=${encodeURIComponent(discoId)}`);
         const data = await res.json();
@@ -1297,7 +1570,7 @@
           id: String(t.videoId || t.id || "").trim()
         }));
 
-        renderHeader(data.disco);
+        renderHeader(data.disco, backUrl);
 
         const primerYouTubeIdx = TRACKS.findIndex((t) => Boolean(t.id));
         const bandcampEmbedUrl = String(data.disco.bandcampEmbedUrl || "").trim();
@@ -1336,6 +1609,9 @@
           statusBanner.classList.add("is-hidden");
           appContent.classList.remove("is-hidden");
         }, 350);
+
+        // Carga asincrónica de "Otros discos" desde catalogo.json
+        cargarOtrosDiscos(discoId, data.disco.interpretes || [], desde);
       } catch (err) {
         loaderTexto.textContent = err.message || "No se pudo cargar el disco.";
         statusBanner.classList.add("is-error");
