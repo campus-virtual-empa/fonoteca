@@ -85,6 +85,29 @@
     }
     .eye-btn:hover { background: #eef1ff; color: #222640; }
 
+    /* Barra rápida de mantenimiento (caché + catalogo.json) */
+    .cache-bar {
+      background: #fff;
+      border: 1px solid #d5c5e3;
+      border-left: 4px solid #8a73a3;
+      border-radius: 8px;
+      padding: 9px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #463d4f;
+    }
+
+    .cache-bar a {
+      color: #3f4880;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
     /* Barra rápida de enlace cuando el disco tiene ID */
     .quick-bar {
       background: #fff;
@@ -228,6 +251,13 @@
       border: 1px solid #c0c7ee;
     }
     .btn-sec:hover { background: #cdd4ff; }
+
+    .btn-pastel {
+      background: #eee4f5;
+      color: #463d4f;
+      border: 1px solid #d5c5e3;
+    }
+    .btn-pastel:hover { background: #e2d3ee; }
 
     .btn-ghost {
       background: transparent;
@@ -506,9 +536,15 @@
         <input type="password" id="tokenInput" placeholder="Clave de acceso" autocomplete="off">
         <button type="button" class="eye-btn" id="btnToggleToken" title="Mostrar u ocultar clave" aria-label="Mostrar u ocultar clave">👁</button>
       </div>
+      <a class="btn btn-ghost btn-sm" id="btnVerCatalogo" href="catalogo.html" target="_blank" rel="noopener noreferrer">Catálogo ↗</a>
       <button type="button" class="btn btn-sec btn-sm" id="btnNuevoDisco">Nuevo disco</button>
     </div>
   </header>
+
+  <div class="cache-bar">
+    <div id="cacheStatus">Si editaste la planilla (<code>Personas</code>, <code>Plataformas</code>, <code>Config</code> o <code>Discos</code>), usá este botón para refrescar todo.</div>
+    <button type="button" class="btn btn-pastel btn-sm" id="btnLimpiarCacheTotal">Limpiar caché y regenerar catalogo.json</button>
+  </div>
 
   <div id="barraEnlaceActivo" class="quick-bar is-hidden">
     <div>
@@ -772,7 +808,7 @@
   }
 
   function armarUrlReproductor(id) {
-    return `${obtenerBaseReproductor()}?disco=${encodeURIComponent(id)}`;
+    return `${obtenerBaseReproductor()}index.html?id=${encodeURIComponent(id)}`;
   }
 
   function normalizar(txt) {
@@ -1024,7 +1060,7 @@
       const div = document.createElement("div");
       div.className = "perf-row";
       div.innerHTML = `
-        <input type="text" placeholder="Nombre completo (cruce con Docentes EMPA)" value="${esc(p.nombre || "")}">
+        <input type="text" placeholder="Nombre completo (cruce con Personas EMPA)" value="${esc(p.nombre || "")}">
         <input type="text" placeholder="Rol / instrumento (ej: Guitarra)" value="${esc(p.rol || "")}">
         <button type="button" class="btn-del" title="Quitar intérprete">×</button>
       `;
@@ -1271,6 +1307,27 @@
     const mostrar = inp.type === "password";
     inp.type = mostrar ? "text" : "password";
     $("btnToggleToken").textContent = mostrar ? "🙈" : "👁";
+  });
+
+  $("btnLimpiarCacheTotal").addEventListener("click", async () => {
+    const btn = $("btnLimpiarCacheTotal");
+    const status = $("cacheStatus");
+    try {
+      btn.disabled = true;
+      status.textContent = "Limpiando caché total y regenerando catalogo.json…";
+      const res = await apiPost({ action: "limpiar_cache_total" });
+      catalogoCache = [];
+      const linkHtml = res.catalogoUrl
+        ? ` <a href="${esc(res.catalogoUrl)}" target="_blank" rel="noopener noreferrer">Descargar catalogo.json ↗</a>`
+        : "";
+      status.innerHTML = `Listo: caché reiniciada${res.cacheVer ? ` (v${esc(res.cacheVer)})` : ""}.${linkHtml}`;
+      showMsg("Caché limpiada y catalogo.json regenerado en Drive.", "ok");
+    } catch (err) {
+      status.textContent = "No se pudo limpiar la caché: " + err.message;
+      showMsg(err.message, "err");
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   $("btnQuickCopiar").addEventListener("click", () => {
@@ -1700,6 +1757,8 @@
     navigator.clipboard.writeText($("resIframe").textContent);
     showMsg("Código iframe copiado.", "ok");
   });
+
+  $("btnVerCatalogo").href = `${obtenerBaseReproductor()}catalogo.html`;
 
   const savedToken = sessionStorage.getItem("empa_fono_token");
   if (savedToken) $("tokenInput").value = savedToken;
