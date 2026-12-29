@@ -610,6 +610,7 @@
       <button type="button" class="btn" id="btnBuscarCatalogo">Buscar</button>
       <button type="button" class="btn btn-sec" id="btnListarBorradores">Borradores</button>
       <button type="button" class="btn btn-sec" id="btnListarTodos">Todos</button>
+      <button type="button" class="btn btn-sec" id="btnListarPublicados">Publicados</button>
     </div>
 
     <div id="catalogResults" class="catalog-results is-hidden"></div>
@@ -791,7 +792,7 @@
 
   let editandoId = "";
   let catalogoCache = [];
-  let soloBorradoresActivo = false;
+  let filtroEstadoActivo = ""; // "" (todos), "BORRADOR" o "PUBLICADO"
   let tracks = [];
   let interpretes = [{ nombre: "", rol: "" }];
   let enlacesObj = {};
@@ -1226,8 +1227,10 @@
       return;
     }
     const q = normalizar($("buscadorCatalogo").value);
-    const base = soloBorradoresActivo
+    const base = filtroEstadoActivo === "BORRADOR"
       ? catalogoCache.filter((d) => String(d.estado || "").toUpperCase() !== "PUBLICADO")
+      : filtroEstadoActivo === "PUBLICADO"
+      ? catalogoCache.filter((d) => String(d.estado || "").toUpperCase() === "PUBLICADO")
       : catalogoCache;
     const filtrados = q
       ? base.filter((d) =>
@@ -1244,7 +1247,12 @@
     }
 
     const tope = filtrados.slice(0, 60);
-    let html = `<div class="catalog-meta">${tope.length} de ${filtrados.length} disco(s)${soloBorradoresActivo ? " (borradores)" : ""}</div>`;
+    const etiquetaFiltro = filtroEstadoActivo === "BORRADOR"
+      ? " (borradores)"
+      : filtroEstadoActivo === "PUBLICADO"
+      ? " (publicados)"
+      : "";
+    let html = `<div class="catalog-meta">${tope.length} de ${filtrados.length} disco(s)${etiquetaFiltro}</div>`;
     tope.forEach((d) => {
       const esPub = String(d.estado || "").toUpperCase() === "PUBLICADO";
       const url = armarUrlReproductor(d.id);
@@ -1278,8 +1286,8 @@
     });
   }
 
-  async function asegurarCatalogo(forzar = false, soloBorradores = false) {
-    soloBorradoresActivo = soloBorradores;
+  async function asegurarCatalogo(forzar = false, filtroEstado = "") {
+    filtroEstadoActivo = filtroEstado;
     if (catalogoCache.length && !forzar) {
       renderResultadosCatalogo();
       return;
@@ -1533,7 +1541,7 @@
     try {
       btn.disabled = true;
       if (!catalogoCache.length) showMsg("Cargando catálogo...", "info");
-      await asegurarCatalogo(false, false);
+      await asegurarCatalogo(false, "");
       hideMsg();
     } catch (err) {
       showMsg(err.message, "err");
@@ -1554,7 +1562,7 @@
     const btn = $("btnListarBorradores");
     try {
       btn.disabled = true;
-      await asegurarCatalogo(true, true);
+      await asegurarCatalogo(true, "BORRADOR");
     } catch (err) {
       showMsg(err.message, "err");
     } finally {
@@ -1566,7 +1574,19 @@
     const btn = $("btnListarTodos");
     try {
       btn.disabled = true;
-      await asegurarCatalogo(true, false);
+      await asegurarCatalogo(true, "");
+    } catch (err) {
+      showMsg(err.message, "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("btnListarPublicados").addEventListener("click", async () => {
+    const btn = $("btnListarPublicados");
+    try {
+      btn.disabled = true;
+      await asegurarCatalogo(true, "PUBLICADO");
     } catch (err) {
       showMsg(err.message, "err");
     } finally {
