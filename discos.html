@@ -434,43 +434,12 @@
       flex-shrink: 0;
     }
 
-    .perf-item { margin-bottom: 8px; }
     .perf-row {
       display: grid;
-      grid-template-columns: 1fr 1fr auto auto;
+      grid-template-columns: 1fr 1fr auto;
       gap: 8px;
+      margin-bottom: 8px;
       align-items: center;
-    }
-
-    .bio-drawer {
-      margin-top: 6px;
-      padding: 10px 12px;
-      background: #f6fbfe;
-      border: 1px solid #c7e4f2;
-      border-left: 3px solid #7ab9d6;
-      border-radius: 6px;
-    }
-    .bio-drawer textarea {
-      width: 100%;
-      min-height: 68px;
-      padding: 7px 9px;
-      border: 1px solid #c9cff2;
-      border-radius: 5px;
-      font-family: inherit;
-      font-size: 0.83rem;
-      background: #fff;
-      color: #222640;
-      resize: vertical;
-      margin-bottom: 6px;
-    }
-    .bio-drawer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.76rem;
-      color: #4f5470;
     }
 
     .link-grid {
@@ -641,7 +610,6 @@
       <button type="button" class="btn" id="btnBuscarCatalogo">Buscar</button>
       <button type="button" class="btn btn-sec" id="btnListarBorradores">Borradores</button>
       <button type="button" class="btn btn-sec" id="btnListarTodos">Todos</button>
-      <button type="button" class="btn btn-sec" id="btnListarPublicados">Publicados</button>
     </div>
 
     <div id="catalogResults" class="catalog-results is-hidden"></div>
@@ -713,7 +681,7 @@
     </div>
 
     <div class="field">
-      <label>Intérpretes y roles <span style="font-weight:normal;color:#555a7a;">(el primero aparece como principal · usá <strong>Bio IA</strong> para redactar o revisar <code>BIO_SINOPSIS</code> en <code>Personas</code>)</span></label>
+      <label>Intérpretes y roles <span style="font-weight:normal;color:#555a7a;">(el primero aparece como principal)</span></label>
       <div id="listaInterpretes"></div>
       <button type="button" class="btn btn-sec btn-sm" id="btnAgregarInterprete">+ Agregar intérprete</button>
     </div>
@@ -823,7 +791,7 @@
 
   let editandoId = "";
   let catalogoCache = [];
-  let filtroEstadoActivo = ""; // "" (todos), "BORRADOR" o "PUBLICADO"
+  let soloBorradoresActivo = false;
   let tracks = [];
   let interpretes = [{ nombre: "", rol: "" }];
   let enlacesObj = {};
@@ -1089,103 +1057,21 @@
     if (!interpretes.length) interpretes.push({ nombre: "", rol: "" });
 
     interpretes.forEach((p, idx) => {
-      const wrap = document.createElement("div");
-      wrap.className = "perf-item";
-
-      const row = document.createElement("div");
-      row.className = "perf-row";
-      row.innerHTML = `
+      const div = document.createElement("div");
+      div.className = "perf-row";
+      div.innerHTML = `
         <input type="text" placeholder="Nombre completo (cruce con Personas EMPA)" value="${esc(p.nombre || "")}">
         <input type="text" placeholder="Rol / instrumento (ej: Guitarra)" value="${esc(p.rol || "")}">
-        <button type="button" class="btn btn-pastel btn-sm" title="Generar o revisar BIO_SINOPSIS">Bio IA</button>
         <button type="button" class="btn-del" title="Quitar intérprete">×</button>
       `;
-
-      const [iNom, iRol, btnBio, btnDel] = row.children;
-
-      const drawer = document.createElement("div");
-      drawer.className = "bio-drawer is-hidden";
-      drawer.innerHTML = `
-        <textarea placeholder="Sinopsis institucional breve (2 a 3 líneas)..."></textarea>
-        <div class="bio-drawer-bar">
-          <span class="bio-status"></span>
-          <div class="row-inline" style="gap:6px;">
-            <button type="button" class="btn btn-sm btn-save-bio">Guardar bio en Personas</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-close-bio">Cerrar</button>
-          </div>
-        </div>
-      `;
-
-      const taBio = drawer.querySelector("textarea");
-      const statusBio = drawer.querySelector(".bio-status");
-      const btnSaveBio = drawer.querySelector(".btn-save-bio");
-      const btnCloseBio = drawer.querySelector(".btn-close-bio");
-
+      const [iNom, iRol, btnDel] = div.children;
       iNom.addEventListener("input", () => { interpretes[idx].nombre = iNom.value; });
       iRol.addEventListener("input", () => { interpretes[idx].rol = iRol.value; });
-
-      btnBio.addEventListener("click", async () => {
-        const nombre = (interpretes[idx].nombre || "").trim();
-        if (!nombre) {
-          return showMsg("Escribí primero el nombre completo del intérprete.", "err");
-        }
-        try {
-          btnBio.disabled = true;
-          btnBio.textContent = "...";
-          drawer.classList.remove("is-hidden");
-          statusBio.textContent = "Consultando Personas / Gemini...";
-          const res = await apiPost({
-            action: "generar_bio_ia",
-            nombre,
-            rol: (interpretes[idx].rol || "").trim(),
-            tituloDisco: $("tituloDisco").value.trim(),
-            anio: $("anioDisco").value.trim()
-          });
-          taBio.value = res.bioSinopsis || "";
-          const origenTxt = res.origen === "PLANILLA"
-            ? "Cargada desde Personas (sin consumo de IA)."
-            : `Borrador IA (${res.modelo || "Gemini"}) — revisá antes de guardar.`;
-          statusBio.textContent = res.enPersonas
-            ? origenTxt
-            : origenTxt + " (Esta persona aún no figura en Personas.)";
-        } catch (err) {
-          statusBio.textContent = "Error: " + err.message;
-        } finally {
-          btnBio.disabled = false;
-          btnBio.textContent = "Bio IA";
-        }
-      });
-
-      btnSaveBio.addEventListener("click", async () => {
-        const nombre = (interpretes[idx].nombre || "").trim();
-        const bio = taBio.value.trim();
-        if (!nombre) return (statusBio.textContent = "Falta el nombre de la persona.");
-        if (!bio) return (statusBio.textContent = "La sinopsis está vacía.");
-        try {
-          btnSaveBio.disabled = true;
-          statusBio.textContent = "Guardando en Personas...";
-          await apiPost({ action: "guardar_bio_persona", nombre, bioSinopsis: bio });
-          statusBio.textContent = "Guardada en Personas. Recordá regenerar catalogo.json cuando termines.";
-          showMsg(`BIO_SINOPSIS de "${nombre}" guardada en Personas.`, "ok");
-        } catch (err) {
-          statusBio.textContent = "Error: " + err.message;
-        } finally {
-          btnSaveBio.disabled = false;
-        }
-      });
-
-      btnCloseBio.addEventListener("click", () => {
-        drawer.classList.add("is-hidden");
-      });
-
       btnDel.addEventListener("click", () => {
         interpretes.splice(idx, 1);
         renderInterpretes();
       });
-
-      wrap.appendChild(row);
-      wrap.appendChild(drawer);
-      cont.appendChild(wrap);
+      cont.appendChild(div);
     });
   }
 
@@ -1340,10 +1226,8 @@
       return;
     }
     const q = normalizar($("buscadorCatalogo").value);
-    const base = filtroEstadoActivo === "BORRADOR"
+    const base = soloBorradoresActivo
       ? catalogoCache.filter((d) => String(d.estado || "").toUpperCase() !== "PUBLICADO")
-      : filtroEstadoActivo === "PUBLICADO"
-      ? catalogoCache.filter((d) => String(d.estado || "").toUpperCase() === "PUBLICADO")
       : catalogoCache;
     const filtrados = q
       ? base.filter((d) =>
@@ -1360,12 +1244,7 @@
     }
 
     const tope = filtrados.slice(0, 60);
-    const etiquetaFiltro = filtroEstadoActivo === "BORRADOR"
-      ? " (borradores)"
-      : filtroEstadoActivo === "PUBLICADO"
-      ? " (publicados)"
-      : "";
-    let html = `<div class="catalog-meta">${tope.length} de ${filtrados.length} disco(s)${etiquetaFiltro}</div>`;
+    let html = `<div class="catalog-meta">${tope.length} de ${filtrados.length} disco(s)${soloBorradoresActivo ? " (borradores)" : ""}</div>`;
     tope.forEach((d) => {
       const esPub = String(d.estado || "").toUpperCase() === "PUBLICADO";
       const url = armarUrlReproductor(d.id);
@@ -1399,8 +1278,8 @@
     });
   }
 
-  async function asegurarCatalogo(forzar = false, filtroEstado = "") {
-    filtroEstadoActivo = filtroEstado;
+  async function asegurarCatalogo(forzar = false, soloBorradores = false) {
+    soloBorradoresActivo = soloBorradores;
     if (catalogoCache.length && !forzar) {
       renderResultadosCatalogo();
       return;
@@ -1654,7 +1533,7 @@
     try {
       btn.disabled = true;
       if (!catalogoCache.length) showMsg("Cargando catálogo...", "info");
-      await asegurarCatalogo(false, "");
+      await asegurarCatalogo(false, false);
       hideMsg();
     } catch (err) {
       showMsg(err.message, "err");
@@ -1675,7 +1554,7 @@
     const btn = $("btnListarBorradores");
     try {
       btn.disabled = true;
-      await asegurarCatalogo(true, "BORRADOR");
+      await asegurarCatalogo(true, true);
     } catch (err) {
       showMsg(err.message, "err");
     } finally {
@@ -1687,19 +1566,7 @@
     const btn = $("btnListarTodos");
     try {
       btn.disabled = true;
-      await asegurarCatalogo(true, "");
-    } catch (err) {
-      showMsg(err.message, "err");
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  $("btnListarPublicados").addEventListener("click", async () => {
-    const btn = $("btnListarPublicados");
-    try {
-      btn.disabled = true;
-      await asegurarCatalogo(true, "PUBLICADO");
+      await asegurarCatalogo(true, false);
     } catch (err) {
       showMsg(err.message, "err");
     } finally {
