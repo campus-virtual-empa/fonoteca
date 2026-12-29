@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fonoteca EMPA · Reproductor</title>
+  <title>Rocola EMPA · Entorno Virtual EMPA</title>
   <style>
     * {
       box-sizing: border-box;
@@ -30,13 +30,13 @@
       overflow: hidden;
     }
 
-    /* Cabecera institucional */
+    /* Cabecera institucional (mismos parámetros que catalogo.html) */
     .campus-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 10px;
+      gap: 12px;
+      padding-bottom: 12px;
       margin-bottom: 14px;
       border-bottom: 1px solid #d5daf5;
     }
@@ -44,20 +44,38 @@
     .campus-brand {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      font-weight: bold;
-      color: #3f4880;
+      gap: 14px;
       text-decoration: none;
     }
 
     .campus-brand img {
-      width: 24px;
-      height: 24px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       object-fit: cover;
       background-color: transparent;
       display: block;
+      flex-shrink: 0;
+    }
+
+    .campus-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .campus-brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #2c3040;
+    }
+
+    .campus-brand-sub {
+      font-size: 0.84rem;
+      font-weight: normal;
+      color: #646a7d;
+      margin-top: 2px;
     }
 
     /* Estado de carga con Anacleta */
@@ -115,7 +133,7 @@
       display: none !important;
     }
 
-    /* BLOQUE A: Cabecera optimizada */
+    /* BLOQUE A: Cabecera equilibrada */
     .disco-header {
       display: flex;
       align-items: flex-start;
@@ -364,6 +382,9 @@
       background-color: #ffffff;
       border-color: #c9cff2;
       color: #3f4880;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      white-space: nowrap;
     }
 
     .back-catalog-link:hover {
@@ -746,7 +767,7 @@
       align-items: center;
       gap: 4px;
       margin-top: 12px;
-      padding: 6px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
       background-color: #b4dfef;
       color: #163a49;
@@ -890,9 +911,12 @@
           <img
             id="campus-icon"
             src="https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Generales/Fono_EMPA.png"
-            alt="Fonoteca EMPA"
+            alt="Rocola EMPA"
           >
-          <span id="campus-brand-label">Fonoteca EMPA</span>
+          <span class="campus-brand-text">
+            <span id="campus-brand-label" class="campus-brand-title">Rocola EMPA</span>
+            <span class="campus-brand-sub">Entorno Virtual EMPA</span>
+          </span>
         </a>
         <a id="back-catalog-top" class="back-catalog-link" href="catalogo.html">← Catálogo</a>
       </div>
@@ -977,7 +1001,7 @@
     const API_URL = "https://" + GAS_HOST + "/" + GAS_PATH;
     const DEFAULT_DISCO_ID = "empa0001";
     const FONOTECA_ICON_URL = "https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Generales/Fono_EMPA.png";
-    const FONOTECA_LABEL = "Fonoteca EMPA";
+    const FONOTECA_LABEL = "Rocola EMPA";
 
     const TEXTOS_MODAL = {
       DOCENCIA_SI: "Intérprete actualmente a cargo de cátedras en nuestra Escuela.",
@@ -1192,7 +1216,7 @@
         html += `<p class="docente-meta">Cátedra / Área: ${escapeHtml(interprete.catedraArea)}</p>`;
       }
       if (interprete.enlaceBio) {
-        html += `<a class="docente-bio-link" href="${escapeHtml(interprete.enlaceBio)}" target="_blank" rel="noopener noreferrer">Bio / Web ↗</a>`;
+        html += `<a class="docente-bio-link" href="${escapeHtml(interprete.enlaceBio)}" target="_blank" rel="noopener noreferrer">Algo más...</a>`;
       }
 
       body.innerHTML = html;
