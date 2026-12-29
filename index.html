@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fonoteca Virtual EMPA · Reproductor</title>
+  <title>Fonoteca EMPA · Reproductor</title>
   <style>
     * {
       box-sizing: border-box;
@@ -24,9 +24,9 @@
       width: 100%;
       margin: 0 auto;
       background-color: #e8ebff;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 16px;
-      box-shadow: 0 2px 6px rgba(31, 36, 64, 0.08);
+      box-shadow: 0 2px 8px rgba(31, 36, 64, 0.08);
       overflow: hidden;
     }
 
@@ -37,7 +37,7 @@
       justify-content: space-between;
       gap: 10px;
       padding-bottom: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       border-bottom: 1px solid #d5daf5;
     }
 
@@ -45,7 +45,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: bold;
       color: #3f4880;
       text-decoration: none;
@@ -57,7 +57,7 @@
       border-radius: 50%;
       object-fit: cover;
       background-color: transparent;
-      display: none;
+      display: block;
     }
 
     /* Estado de carga con Anacleta */
@@ -115,10 +115,10 @@
       display: none !important;
     }
 
-    /* BLOQUE A: Cabecera equilibrada en 2 zonas */
+    /* BLOQUE A: Cabecera optimizada */
     .disco-header {
       display: flex;
-      align-items: stretch;
+      align-items: flex-start;
       gap: 16px;
       padding-bottom: 14px;
       border-bottom: 1px solid #c9cff2;
@@ -130,12 +130,12 @@
 
     .disco-cover {
       display: block;
-      width: 112px;
-      height: 112px;
+      width: 118px;
+      height: 118px;
       object-fit: cover;
       border-radius: 8px;
       background-color: #dee2ff;
-      box-shadow: 0 2px 6px rgba(31, 36, 64, 0.1);
+      box-shadow: 0 2px 8px rgba(31, 36, 64, 0.12);
     }
 
     .header-main {
@@ -156,9 +156,9 @@
     }
 
     .header-album {
-      flex: 1 1 200px;
+      flex: 1 1 220px;
       min-width: 0;
-      line-height: 1.3;
+      line-height: 1.32;
     }
 
     .disco-title-row {
@@ -169,7 +169,7 @@
     }
 
     .disco-title {
-      font-size: 1.08rem;
+      font-size: 1.12rem;
       font-weight: bold;
       color: #222640;
     }
@@ -189,11 +189,11 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px 6px;
       font-size: 0.9rem;
       font-weight: bold;
       color: #3f4880;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .header-actions {
@@ -201,6 +201,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .inst-link {
@@ -208,14 +209,15 @@
       align-items: center;
       justify-content: center;
       background-color: #dee2ff;
-      padding: 5px;
+      padding: 6px;
       border-radius: 6px;
-      opacity: 0.92;
-      transition: opacity 0.15s ease;
+      opacity: 0.94;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
     }
 
     .inst-link:hover {
       opacity: 1;
+      background-color: #d2dafc;
     }
 
     .inst-link img {
@@ -226,18 +228,14 @@
     }
 
     .disco-platforms {
-      display: grid;
-      grid-template-columns: repeat(2, auto);
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-items: center;
-      gap: 8px 12px;
+      justify-content: center;
+      gap: 8px 10px;
       background-color: #dee2ff;
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 6px;
-    }
-
-    .disco-platforms.is-many {
-      grid-template-columns: repeat(3, auto);
     }
 
     .disco-platforms a {
@@ -249,11 +247,12 @@
       font-size: 0.72rem;
       font-weight: bold;
       opacity: 0.9;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.15s ease, transform 0.1s ease;
     }
 
     .disco-platforms a:hover {
       opacity: 1;
+      transform: translateY(-1px);
     }
 
     .disco-platforms img {
@@ -268,17 +267,18 @@
     .header-performers {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
+      padding-top: 2px;
     }
 
     .role-row {
-      font-size: 0.79rem;
+      font-size: 0.8rem;
       color: #333333;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 4px 6px;
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
     .role-name {
@@ -302,14 +302,14 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 0.68rem;
+      font-size: 0.69rem;
       font-weight: bold;
       line-height: 1.2;
       color: #5d5068;
       background-color: #eee4f5;
       border: 1px solid #d5c5e3;
       border-radius: 999px;
-      padding: 2px 8px;
+      padding: 2px 9px;
       cursor: pointer;
       text-decoration: none;
       transition: background-color 0.15s ease;
@@ -450,7 +450,7 @@
       color: #4f5470;
     }
 
-    /* BLOQUE C: Lista de temas (difuminada sin botones hasta el primer Play) */
+    /* BLOQUE C: Lista de temas */
     .track-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -578,7 +578,7 @@
       background-color: #3f4880;
     }
 
-    /* BLOQUE D: Otros discos del mismo intérprete */
+    /* BLOQUE D: Otros discos */
     .otros-discos {
       margin-top: 16px;
       padding-top: 14px;
@@ -660,7 +660,7 @@
     }
 
     .modal-card {
-      width: min(92vw, 400px);
+      width: min(92vw, 440px);
       max-height: 82vh;
       background-color: #ffffff;
       border: 1px solid #d5c5e3;
@@ -716,6 +716,45 @@
       line-height: 1.55;
     }
 
+    .docente-nombre {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #222640;
+      margin-bottom: 6px;
+    }
+
+    .docente-bio {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background-color: #f7f4fb;
+      border-left: 3px solid #9d8ab8;
+      border-radius: 6px;
+      font-size: 0.87rem;
+      color: #3d3547;
+      line-height: 1.5;
+    }
+
+    .docente-meta {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #5d5068;
+      font-weight: bold;
+    }
+
+    .docente-bio-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: #b4dfef;
+      color: #163a49;
+      font-size: 0.82rem;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
     .ficha-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -748,32 +787,11 @@
       color: #6f6576;
     }
 
-    .docente-meta {
-      margin-top: 8px;
-      font-size: 0.84rem;
-      color: #5d5068;
-      font-weight: bold;
-    }
-
-    .docente-bio-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background-color: #b4dfef;
-      color: #163a49;
-      font-size: 0.82rem;
-      font-weight: bold;
-      text-decoration: none;
-    }
-
     /* Responsive móvil */
     @media (max-width: 640px) {
       .disco-header {
         display: grid;
-        grid-template-columns: 80px 1fr;
+        grid-template-columns: 82px 1fr;
         grid-template-areas:
           "cover album"
           "actions actions"
@@ -793,8 +811,8 @@
       }
 
       .disco-cover {
-        width: 80px;
-        height: 80px;
+        width: 82px;
+        height: 82px;
       }
 
       .header-album {
@@ -811,8 +829,6 @@
       }
 
       .disco-platforms {
-        display: flex;
-        flex-wrap: wrap;
         flex: 1;
         justify-content: space-around;
         gap: 8px 12px;
@@ -871,8 +887,12 @@
       <!-- Cabecera institucional + retorno contextual -->
       <div class="campus-bar">
         <a id="campus-brand" class="campus-brand" href="catalogo.html">
-          <img id="campus-icon" src="" alt="EMPA">
-          <span>Entorno Virtual EMPA</span>
+          <img
+            id="campus-icon"
+            src="https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Generales/Fono_EMPA.png"
+            alt="Fonoteca EMPA"
+          >
+          <span id="campus-brand-label">Fonoteca EMPA</span>
         </a>
         <a id="back-catalog-top" class="back-catalog-link" href="catalogo.html">← Catálogo</a>
       </div>
@@ -940,7 +960,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Sello institucional EMPA -->
+  <!-- MODAL: Sello institucional EMPA + Biografía -->
   <div id="modal-docente" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-docente-title">
     <div class="modal-card">
       <div class="modal-header">
@@ -956,8 +976,9 @@
     const GAS_PATH = ["macros", "s", "AKfycbxFWYI9OdE6aNZg7cZlMp17aJ-pN2V0PmgIuCVBoJPXM4Bm3C5_2ENzy7rXwS7RwWIo", "exec"].join("/");
     const API_URL = "https://" + GAS_HOST + "/" + GAS_PATH;
     const DEFAULT_DISCO_ID = "empa0001";
+    const FONOTECA_ICON_URL = "https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Generales/Fono_EMPA.png";
+    const FONOTECA_LABEL = "Fonoteca EMPA";
 
-    // Textos institucionales fijos en código
     const TEXTOS_MODAL = {
       DOCENCIA_SI: "Intérprete actualmente a cargo de cátedras en nuestra Escuela.",
       DOCENCIA_NO: "Intérprete que integró el equipo docente de nuestra Escuela.",
@@ -968,6 +989,7 @@
     const loaderTexto = document.getElementById("loader-texto");
     const appContent = document.getElementById("app-content");
     const campusIconEl = document.getElementById("campus-icon");
+    const campusBrandLabelEl = document.getElementById("campus-brand-label");
     const backCatalogTopEl = document.getElementById("back-catalog-top");
     const coverEl = document.getElementById("disco-cover");
     const titleEl = document.getElementById("disco-title");
@@ -1033,6 +1055,17 @@
 
     function replaceDashesWithDots(str) {
       return String(str || "").replace(/\s*[—–]\s*/g, " · ");
+    }
+
+    function getBioTexto(interprete) {
+      if (!interprete) return "";
+      const bio =
+        interprete.bioSinopsis ||
+        interprete.BIO_SINOPSIS ||
+        interprete.bio ||
+        interprete.biografia ||
+        "";
+      return String(bio).trim();
     }
 
     function getSelloInfo(interprete) {
@@ -1110,7 +1143,6 @@
       }
     }
 
-    // Pausar audio en móvil si se oculta la pestaña o se sale de la vista
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && player && playerReady && isPlaying) {
         player.pauseVideo();
@@ -1149,14 +1181,20 @@
       const body = document.getElementById("modal-docente-body");
       title.textContent = sello.titulo;
 
-      let html = `<p><strong>${escapeHtml(interprete.nombre)}</strong></p>`;
-      html += `<p style="margin-top:6px;">${escapeHtml(sello.texto)}</p>`;
+      const bio = getBioTexto(interprete);
+      let html = `<p class="docente-nombre">${escapeHtml(interprete.nombre)}</p>`;
+      html += `<p>${escapeHtml(sello.texto)}</p>`;
+
+      if (bio && bio !== "SIN_DATOS") {
+        html += `<div class="docente-bio">${escapeHtml(bio)}</div>`;
+      }
       if (interprete.catedraArea) {
         html += `<p class="docente-meta">Cátedra / Área: ${escapeHtml(interprete.catedraArea)}</p>`;
       }
       if (interprete.enlaceBio) {
         html += `<a class="docente-bio-link" href="${escapeHtml(interprete.enlaceBio)}" target="_blank" rel="noopener noreferrer">Bio / Web ↗</a>`;
       }
+
       body.innerHTML = html;
       openModal("modal-docente");
     }
@@ -1215,13 +1253,13 @@
     function renderHeader(disco, backUrl) {
       backCatalogTopEl.href = backUrl;
 
-      if (appConfig.iconoCampus) {
-        campusIconEl.src = appConfig.iconoCampus;
-        campusIconEl.style.display = "block";
-      }
+      campusIconEl.src = FONOTECA_ICON_URL;
+      campusIconEl.alt = FONOTECA_LABEL;
+      campusIconEl.style.display = "block";
+      campusBrandLabelEl.textContent = FONOTECA_LABEL;
 
       const tituloLimpio = replaceDashesWithDots(disco.titulo || "");
-      document.title = `${tituloLimpio} · Fonoteca EMPA`;
+      document.title = `${tituloLimpio} · ${FONOTECA_LABEL}`;
       coverEl.src = disco.tapa || appConfig.tapaFallback || "";
       coverEl.alt = tituloLimpio || "Tapa del disco";
       titleEl.textContent = tituloLimpio;
@@ -1331,7 +1369,7 @@
 
       if (plats.length) {
         const nav = document.createElement("nav");
-        nav.className = "disco-platforms" + (plats.length > 4 ? " is-many" : "");
+        nav.className = "disco-platforms";
         nav.setAttribute("aria-label", "Escuchar en otras plataformas");
         plats.forEach((e) => {
           const a = document.createElement("a");
@@ -1351,7 +1389,7 @@
     async function cargarOtrosDiscos(discoActualId, interpretesActuales, desde) {
       if (!interpretesActuales.length) return;
       try {
-        const res = await fetch("./catalogo.json", { cache: "no-store" });
+        const res = await fetch(`./catalogo.json?_=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         const discos = Array.isArray(data.discos) ? data.discos : [];
@@ -1554,7 +1592,9 @@
       const backUrl = getCatalogoBackUrl(desde);
 
       try {
-        const res = await fetch(`${API_URL}?id=${encodeURIComponent(discoId)}`);
+        const res = await fetch(`${API_URL}?id=${encodeURIComponent(discoId)}&_=${Date.now()}`, {
+          cache: "no-store"
+        });
         const data = await res.json();
 
         if (!data || !data.ok || !data.disco) {
@@ -1610,7 +1650,6 @@
           appContent.classList.remove("is-hidden");
         }, 350);
 
-        // Carga asincrónica de "Otros discos" desde catalogo.json
         cargarOtrosDiscos(discoId, data.disco.interpretes || [], desde);
       } catch (err) {
         loaderTexto.textContent = err.message || "No se pudo cargar el disco.";
