@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fonoteca Virtual EMPA — Catálogo</title>
+  <title>Fonoteca EMPA — Entorno Virtual EMPA</title>
   <style>
     :root {
       --bg: #f8f9fd;
@@ -51,7 +51,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 16px 18px;
+      padding: 12px 18px;
       background: linear-gradient(135deg, var(--periwinkle), var(--lavender));
       border-radius: var(--radius);
       margin-bottom: 16px;
@@ -61,27 +61,30 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .brand img {
-      width: 38px;
-      height: 38px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       object-fit: cover;
       background: transparent;
+      flex-shrink: 0;
       display: none;
     }
 
     .brand h1 {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: -0.01em;
+      line-height: 1.2;
     }
 
     .brand p {
       font-size: 0.84rem;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     .meta-count {
@@ -344,7 +347,7 @@
       max-width: 240px;
     }
 
-    /* Índice oficial de Instrumentos (colorimetría + íconos ImageKit) */
+    /* Índice oficial de Instrumentos */
     .instrumentos-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
@@ -495,7 +498,9 @@
     .modal {
       background: var(--surface);
       width: 100%;
-      max-width: 400px;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 12px 32px rgba(44, 48, 64, 0.16);
@@ -537,6 +542,18 @@
       background: var(--bg);
       padding: 8px 10px;
       border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .modal-bio {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text);
+      border-left: 3px solid var(--sky);
+      background: #f6fbfe;
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
       margin-bottom: 14px;
       display: none;
     }
@@ -572,10 +589,10 @@
   <div class="wrap">
     <header class="header">
       <div class="brand">
-        <img id="iconoCampus" alt="EMPA" />
+        <img id="iconoFonoteca" alt="Fonoteca EMPA" />
         <div>
-          <h1>Fonoteca Virtual EMPA</h1>
-          <p>Catálogo de discos, intérpretes e instrumentos</p>
+          <h1>Fonoteca EMPA</h1>
+          <p>Entorno Virtual EMPA</p>
         </div>
       </div>
       <div class="meta-count" id="metaCount">Cargando…</div>
@@ -619,21 +636,20 @@
       </div>
       <p class="modal-text" id="modalText"></p>
       <div class="modal-detail" id="modalDetail"></div>
+      <div class="modal-bio" id="modalBio"></div>
       <a class="modal-link" id="modalLink" target="_blank" rel="noopener noreferrer" style="display:none;">
-        Bio / Web ↗
+        Algo más...
       </a>
     </div>
   </div>
 
   <script>
-    // Textos institucionales fijos en código
     const TEXTOS_MODAL = {
       DOCENCIA_SI: 'Intérprete actualmente a cargo de cátedras en nuestra Escuela.',
       DOCENCIA_NO: 'Intérprete que integró el equipo docente de nuestra Escuela.',
       FORMACION: 'Intérprete con trayectoria académica en nuestra Escuela.'
     };
 
-    // Índice oficial de Instrumentos y colorimetría EMPA (Instrumentos_EMPA.docx)
     const INSTRUMENTOS_OFICIALES = [
       { id: 'acordeon',    nombre: 'Acordeón',    color: '#fffcd6', icono: '', keywords: ['acordeon'] },
       { id: 'aerofonos',   nombre: 'Aerófonos',   color: '#fffbc2', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/aerofonos.png?updatedAt=1793471748894', keywords: ['aerofono', 'quena', 'siku', 'zampona', 'erke', 'erkencho', 'tarka'] },
@@ -674,7 +690,7 @@
     };
 
     const els = {
-      iconoCampus: document.getElementById('iconoCampus'),
+      iconoFonoteca: document.getElementById('iconoFonoteca'),
       metaCount: document.getElementById('metaCount'),
       buscador: document.getElementById('buscador'),
       filterChipBar: document.getElementById('filterChipBar'),
@@ -686,6 +702,7 @@
       modalTitle: document.getElementById('modalTitle'),
       modalText: document.getElementById('modalText'),
       modalDetail: document.getElementById('modalDetail'),
+      modalBio: document.getElementById('modalBio'),
       modalLink: document.getElementById('modalLink'),
       modalClose: document.getElementById('modalClose')
     };
@@ -724,7 +741,6 @@
       return instDef.keywords.some(kw => {
         const k = normalizar(kw);
         if (k === 'bajo') {
-          // Evitar falsos positivos con "contrabajo"
           const sinContra = textoNorm.replace(/contrabajo/g, ' ');
           return sinContra.includes('bajo');
         }
@@ -780,6 +796,7 @@
             clase: 'sello-docencia',
             texto: TEXTOS_MODAL.DOCENCIA_SI,
             catedraArea: p.catedraArea || '',
+            bioSinopsis: p.bioSinopsis || '',
             enlaceBio: p.enlaceBio || ''
           };
         }
@@ -788,6 +805,7 @@
           clase: 'sello-docencia-hist',
           texto: TEXTOS_MODAL.DOCENCIA_NO,
           catedraArea: p.catedraArea || '',
+          bioSinopsis: p.bioSinopsis || '',
           enlaceBio: p.enlaceBio || ''
         };
       }
@@ -798,6 +816,7 @@
           clase: 'sello-formacion',
           texto: TEXTOS_MODAL.FORMACION,
           catedraArea: '',
+          bioSinopsis: p.bioSinopsis || '',
           enlaceBio: p.enlaceBio || ''
         };
       }
@@ -814,6 +833,13 @@
         els.modalDetail.style.display = 'block';
       } else {
         els.modalDetail.style.display = 'none';
+      }
+
+      if (sello.bioSinopsis) {
+        els.modalBio.textContent = sello.bioSinopsis;
+        els.modalBio.style.display = 'block';
+      } else {
+        els.modalBio.style.display = 'none';
       }
 
       if (sello.enlaceBio) {
@@ -1016,7 +1042,6 @@
       });
     }
 
-    // Eventos
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         activarPestana(btn.dataset.vista);
@@ -1072,7 +1097,6 @@
       if (e.key === 'Escape') cerrarModal();
     });
 
-    // Carga inicial
     async function iniciar() {
       const params = new URLSearchParams(window.location.search);
       const vistaParam = (params.get('vista') || '').trim().toLowerCase();
@@ -1088,17 +1112,15 @@
         estado.discos = Array.isArray(data.discos) ? data.discos : [];
         estado.personas = data.personas || {};
 
-        if (data.config && data.config.iconoCampus) {
-          els.iconoCampus.src = data.config.iconoCampus;
-          els.iconoCampus.style.display = 'block';
+        const iconUrl = (data.config && (data.config.iconoFonoteca || data.config.iconoCampus)) || '';
+        if (iconUrl) {
+          els.iconoFonoteca.src = iconUrl;
+          els.iconoFonoteca.style.display = 'block';
         }
 
         construirIndices();
-
-        // Ordenar discos por año descendente (si existe)
         estado.discos.sort((a, b) => (Number(b.anio) || 0) - (Number(a.anio) || 0));
 
-        // Arrancar en la letra A (o la primera disponible si no hubiera ninguno con A)
         if (!estado.interpretesIdx.some(i => i.letra === 'A') && estado.interpretesIdx.length) {
           estado.letraActiva = estado.interpretesIdx[0].letra;
         }
