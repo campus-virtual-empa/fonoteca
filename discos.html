@@ -285,6 +285,7 @@
       flex-shrink: 0;
     }
     .btn-icon:hover { background: #dee2ff; color: #222640; }
+    .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .btn-del {
       background: #f9e4e4;
@@ -437,9 +438,37 @@
     .perf-item { margin-bottom: 8px; }
     .perf-row {
       display: grid;
-      grid-template-columns: 1fr 1fr auto auto;
+      grid-template-columns: auto 1fr 1fr auto auto;
       gap: 8px;
       align-items: center;
+    }
+
+    .perf-order {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .perf-order .btn-icon {
+      min-width: 26px;
+      height: 19px;
+      padding: 0;
+      font-size: 0.65rem;
+      line-height: 1;
+    }
+
+    .perf-item.is-principal .perf-row > input:first-of-type {
+      border-color: #6b76b5;
+      background: #f6f7ff;
+    }
+
+    .perf-tag {
+      display: inline-block;
+      font-size: 0.67rem;
+      font-weight: bold;
+      color: #3f4880;
+      margin-left: 34px;
+      margin-top: 2px;
     }
 
     .bio-drawer {
@@ -548,6 +577,9 @@
     @media (max-width: 640px) {
       .steps { grid-template-columns: repeat(2, 1fr); }
       .perf-row { grid-template-columns: 1fr; }
+      .perf-order { flex-direction: row; gap: 6px; }
+      .perf-order .btn-icon { min-width: 34px; height: 26px; }
+      .perf-tag { margin-left: 0; }
       .catalog-item { flex-direction: column; align-items: flex-start; }
     }
   </style>
@@ -713,7 +745,7 @@
     </div>
 
     <div class="field">
-      <label>Intérpretes y roles <span style="font-weight:normal;color:#555a7a;">(el primero aparece como principal · usá <strong>Bio IA</strong> para redactar o revisar <code>BIO_SINOPSIS</code> en <code>Personas</code>)</span></label>
+      <label>Intérpretes y roles <span style="font-weight:normal;color:#555a7a;">(el primero aparece como principal · usá ▲ / ▼ para reordenar · usá <strong>Bio IA</strong> para redactar o revisar <code>BIO_SINOPSIS</code> en <code>Personas</code>)</span></label>
       <div id="listaInterpretes"></div>
       <button type="button" class="btn btn-sec btn-sm" id="btnAgregarInterprete">+ Agregar intérprete</button>
     </div>
@@ -1083,6 +1115,15 @@
     });
   }
 
+  function moverInterprete(idx, dir) {
+    const nuevoIdx = idx + dir;
+    if (nuevoIdx < 0 || nuevoIdx >= interpretes.length) return;
+    const temp = interpretes[idx];
+    interpretes[idx] = interpretes[nuevoIdx];
+    interpretes[nuevoIdx] = temp;
+    renderInterpretes();
+  }
+
   function renderInterpretes() {
     const cont = $("listaInterpretes");
     cont.innerHTML = "";
@@ -1090,18 +1131,26 @@
 
     interpretes.forEach((p, idx) => {
       const wrap = document.createElement("div");
-      wrap.className = "perf-item";
+      wrap.className = "perf-item" + (idx === 0 ? " is-principal" : "");
 
       const row = document.createElement("div");
       row.className = "perf-row";
       row.innerHTML = `
+        <div class="perf-order">
+          <button type="button" class="btn-icon" data-perf-move="up" title="Subir posición" ${idx === 0 ? "disabled" : ""}>▲</button>
+          <button type="button" class="btn-icon" data-perf-move="down" title="Bajar posición" ${idx === interpretes.length - 1 ? "disabled" : ""}>▼</button>
+        </div>
         <input type="text" placeholder="Nombre completo (cruce con Personas EMPA)" value="${esc(p.nombre || "")}">
         <input type="text" placeholder="Rol / instrumento (ej: Guitarra)" value="${esc(p.rol || "")}">
         <button type="button" class="btn btn-pastel btn-sm" title="Generar o revisar BIO_SINOPSIS">Bio IA</button>
         <button type="button" class="btn-del" title="Quitar intérprete">×</button>
       `;
 
-      const [iNom, iRol, btnBio, btnDel] = row.children;
+      const [orderBox, iNom, iRol, btnBio, btnDel] = row.children;
+      const [btnUp, btnDown] = orderBox.children;
+
+      btnUp.addEventListener("click", () => moverInterprete(idx, -1));
+      btnDown.addEventListener("click", () => moverInterprete(idx, 1));
 
       const drawer = document.createElement("div");
       drawer.className = "bio-drawer is-hidden";
@@ -1184,6 +1233,12 @@
       });
 
       wrap.appendChild(row);
+      if (idx === 0) {
+        const tag = document.createElement("div");
+        tag.className = "perf-tag";
+        tag.textContent = "Principal";
+        wrap.appendChild(tag);
+      }
       wrap.appendChild(drawer);
       cont.appendChild(wrap);
     });
