@@ -655,11 +655,12 @@
 
     <details class="alt-box" id="boxPlaylistManual">
       <summary>
-        <span>¿Ya tenés la URL de una playlist de YouTube?</span>
+        <span>¿Ya tenés el enlace de YouTube (playlist), Deezer, Apple Music o Bandcamp?</span>
         <span style="font-size:0.75rem;color:#555a7a;">Abrir ▾</span>
       </summary>
+      <p class="hint" style="margin-bottom:8px;">YouTube carga además autoría y <code>videoId</code>. Deezer, Apple Music y Bandcamp cargan lista de temas, duración, tapa y año.</p>
       <div class="row-inline">
-        <input type="url" id="playlistUrl" placeholder="https://www.youtube.com/playlist?list=...">
+        <input type="url" id="playlistUrl" placeholder="https://www.youtube.com/playlist?list=... | deezer.com/album/... | music.apple.com/... | bandcamp.com/album/...">
         <button type="button" class="btn btn-sec" id="btnExtraerPl">Extraer lista</button>
       </div>
     </details>
@@ -1614,7 +1615,7 @@
         const resumenPlat = nuevosEnlaces.length ? ` Enlaces: ${nuevosEnlaces.join(", ")}.` : "";
         const notaEmbed = res.alertaEmbed ? ` ${res.alertaEmbed}` : "";
         setStatus("statusBusqueda", "");
-        showMsg(`Se cargaron ${tracks.length} tema(s) desde YouTube.${resumenPlat}${notaEmbed}`, res.alertaEmbed ? "warn" : "ok");
+        showMsg(`Se cargaron ${tracks.length} tema(s) desde ${res.fuenteAudio === "BANDCAMP" ? "Bandcamp" : "YouTube"}.${resumenPlat}${notaEmbed}`, res.alertaEmbed ? "warn" : "ok");
         goStep(2);
         return;
       }
@@ -1639,7 +1640,7 @@
       } else {
         setStatus(
           "statusBusqueda",
-          diagTxt || "No se encontraron coincidencias automáticas. Podés pegar una playlist o cargar los datos a mano.",
+          diagTxt || "No se encontraron coincidencias automáticas. Podés pegar un enlace o cargar los datos a mano.",
           "err"
         );
       }
@@ -1656,14 +1657,14 @@
     });
   });
 
-  /* -------- Paso 1 (alternativa): Playlist manual de YouTube -------- */
+  /* -------- Paso 1 (alternativa): Enlace directo (YouTube, Deezer, Apple o Bandcamp) -------- */
   $("btnExtraerPl").addEventListener("click", async () => {
     const url = $("playlistUrl").value.trim();
-    if (!url) return showMsg("Pegá la URL de la playlist de YouTube.", "err");
+    if (!url) return showMsg("Pegá un enlace de YouTube, Deezer, Apple Music o Bandcamp.", "err");
     const btn = $("btnExtraerPl");
     try {
       btn.disabled = true;
-      showMsg("Leyendo playlist de YouTube...", "info");
+      showMsg("Leyendo enlace...", "info");
       const res = await apiPost({ action: "extraer_playlist", url });
       tracks = (res.tracklist || []).map((t, i) => ({
         n: String(t.n || i + 1).padStart(2, "0"),
@@ -1684,11 +1685,21 @@
         $("inicioArtista").value = res.artista;
       }
       if (res.anio && !$("anioDisco").value.trim()) $("anioDisco").value = res.anio;
+      if (res.tapa && !$("tapaDisco").value.trim()) $("tapaDisco").value = res.tapa;
       if (res.fichaTecnica && !$("fichaTecnica").value.trim()) $("fichaTecnica").value = res.fichaTecnica;
 
-      enlacesObj.YOUTUBE = res.url || url;
+      const fuente = String(res.fuente || "YOUTUBE").toUpperCase();
+      if (["YOUTUBE", "DEEZER", "APPLE", "BANDCAMP"].includes(fuente)) {
+        enlacesObj[fuente] = res.url || url;
+        enlacesAutoSet.add(fuente);
+      }
+
+      const nota = fuente === "YOUTUBE"
+        ? (res.alertaEmbed ? " " + res.alertaEmbed : "")
+        : " (Completá autoría y Video ID de YouTube si querés reproductor embebido.)";
+
       showMsg(
-        `Se cargaron ${tracks.length} tema(s) de la playlist.${res.alertaEmbed ? " " + res.alertaEmbed : ""}`,
+        `Se cargaron ${tracks.length} tema(s) desde ${fuente}.${nota}`,
         res.alertaEmbed ? "warn" : "ok"
       );
       goStep(2);
