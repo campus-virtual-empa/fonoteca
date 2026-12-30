@@ -660,7 +660,7 @@
       </summary>
       <p class="hint" style="margin-bottom:8px;">YouTube carga además autoría y <code>videoId</code>. Deezer, Apple Music y Bandcamp cargan lista de temas, duración, tapa y año.</p>
       <div class="row-inline">
-        <input type="url" id="playlistUrl" placeholder="https://www.youtube.com/playlist?list=... | deezer.com/album/... | music.apple.com/... | bandcamp.com/album/...">
+        <input type="url" id="playlistUrl" placeholder="[https://www.youtube.com/playlist?list=](https://www.youtube.com/playlist?list=)... | [deezer.com/album/](https://deezer.com/album/)... | [music.apple.com/](https://music.apple.com/)... | [bandcamp.com/album/](https://bandcamp.com/album/)...">
         <button type="button" class="btn btn-sec" id="btnExtraerPl">Extraer lista</button>
       </div>
     </details>
@@ -689,11 +689,13 @@
 
     <div id="alertaTemas" class="alert alert-warn"></div>
 
-    <div class="row-inline" style="margin-bottom:10px;">
+    <div class="row-inline" style="margin-bottom:6px;">
       <input type="text" id="autorMasivo" placeholder="Aplicar misma autoría a todos los temas">
       <button type="button" class="btn btn-sec btn-sm" id="btnAplicarAutor">Aplicar a todos</button>
+      <button type="button" class="btn btn-pastel btn-sm" id="btnIaTemas" title="Buscar repertorio y autorías verificables con IA">Completar con IA</button>
       <button type="button" class="btn btn-sm" id="btnAgregarTema">+ Agregar tema</button>
     </div>
+    <div id="statusIaTemas" class="status-line" style="margin-top:0;margin-bottom:8px;"></div>
 
     <div style="overflow-x:auto;">
       <table class="track-table">
@@ -769,7 +771,10 @@
     <div class="field">
       <div class="label-bar">
         <label for="fichaTecnica" style="margin:0;">Ficha técnica <span style="font-weight:normal;color:#555a7a;">(<code>## Sección</code> · <code>Clave | Valor</code> · <code>---</code>)</span></label>
-        <button type="button" class="btn btn-sec btn-sm" id="btnExtraerBandcamp">Traer datos desde Bandcamp</button>
+        <div class="row-inline" style="gap:6px;">
+          <button type="button" class="btn btn-pastel btn-sm" id="btnGenerarFichaIA" title="Buscar créditos verificables del álbum con Gemini">Generar ficha con IA</button>
+          <button type="button" class="btn btn-sec btn-sm" id="btnExtraerBandcamp">Traer datos desde Bandcamp</button>
+        </div>
       </div>
       <div id="statusBandcamp" class="status-line" style="margin-top:0;margin-bottom:6px;"></div>
       <textarea id="fichaTecnica" placeholder="## Producción&#10;Grabación | Estudio EMPA&#10;---&#10;Archivo institucional"></textarea>
@@ -837,15 +842,15 @@
   const PASOS = [1, 2, 3, 4];
 
   const STREAMINGS = [
-    { clave: "YOUTUBE",    label: "YouTube",      auto: true,  search: (q) => "https://www.youtube.com/results?search_query=" + q },
-    { clave: "SPOTIFY",    label: "Spotify",      auto: false, search: (q) => "https://open.spotify.com/search/" + q },
-    { clave: "APPLE",      label: "Apple Music",  auto: true,  search: (q) => "https://music.apple.com/ar/search?term=" + q },
-    { clave: "DEEZER",     label: "Deezer",       auto: true,  search: (q) => "https://www.deezer.com/search/" + q },
-    { clave: "BANDCAMP",   label: "Bandcamp",     auto: true,  search: (q) => "https://bandcamp.com/search?q=" + q },
-    { clave: "TIDAL",      label: "Tidal",        auto: false, search: (q) => "https://listen.tidal.com/search?q=" + q },
-    { clave: "SOUNDCLOUD", label: "SoundCloud",   auto: false, search: (q) => "https://soundcloud.com/search?q=" + q },
-    { clave: "AMAZON",     label: "Amazon Music", auto: false, search: (q) => "https://music.amazon.com/search/" + q },
-    { clave: "ANGHAMI",    label: "Anghami",      auto: false, search: (q) => "https://play.anghami.com/search/" + q }
+    { clave: "YOUTUBE",    label: "YouTube",      auto: true,  search: (q) => "[https://www.youtube.com/results?search_query=](https://www.youtube.com/results?search_query=)" + q },
+    { clave: "SPOTIFY",    label: "Spotify",      auto: false, search: (q) => "[https://open.spotify.com/search/](https://open.spotify.com/search/)" + q },
+    { clave: "APPLE",      label: "Apple Music",  auto: true,  search: (q) => "[https://music.apple.com/ar/search?term=](https://music.apple.com/ar/search?term=)" + q },
+    { clave: "DEEZER",     label: "Deezer",       auto: true,  search: (q) => "[https://www.deezer.com/search/](https://www.deezer.com/search/)" + q },
+    { clave: "BANDCAMP",   label: "Bandcamp",     auto: true,  search: (q) => "[https://bandcamp.com/search?q=](https://bandcamp.com/search?q=)" + q },
+    { clave: "TIDAL",      label: "Tidal",        auto: false, search: (q) => "[https://listen.tidal.com/search?q=](https://listen.tidal.com/search?q=)" + q },
+    { clave: "SOUNDCLOUD", label: "SoundCloud",   auto: false, search: (q) => "[https://soundcloud.com/search?q=](https://soundcloud.com/search?q=)" + q },
+    { clave: "AMAZON",     label: "Amazon Music", auto: false, search: (q) => "[https://music.amazon.com/search/](https://music.amazon.com/search/)" + q },
+    { clave: "ANGHAMI",    label: "Anghami",      auto: false, search: (q) => "[https://play.anghami.com/search/](https://play.anghami.com/search/)" + q }
   ];
 
   const ENLACES_CAMPUS = [
@@ -1009,7 +1014,10 @@
       if (btn) btn.classList.toggle("is-active", i === n);
     });
 
-    if (n === 2) renderTracks();
+    if (n === 2) {
+      setStatus("statusIaTemas", "");
+      renderTracks();
+    }
     if (n === 3) renderPaso3();
     if (n === 4) renderPaso4();
   }
@@ -1043,6 +1051,39 @@
       return setStatus("statusEnlaces", "Completá título o intérprete antes de buscar en " + plat.label + ".", "err");
     }
     window.open(plat.search(encodeURIComponent(termino)), "_blank", "noopener,noreferrer");
+  }
+
+  function aplicarTracklistDesdeIA(listaIA) {
+    if (!Array.isArray(listaIA) || !listaIA.length) return { cargados: 0, autoresCompletados: 0 };
+
+    const tieneTemasReales = tracks.some((t) => (t.titulo || "").trim() || (t.videoId || "").trim());
+    if (!tieneTemasReales) {
+      tracks = listaIA.map((t, i) => ({
+        n: String(t.n || i + 1).padStart(2, "0"),
+        titulo: String(t.titulo || "").trim(),
+        autor: String(t.autor || "").trim(),
+        duracion: String(t.duracion || "00:00").trim() || "00:00",
+        videoId: "",
+        embeddable: true
+      }));
+      return { cargados: tracks.length, autoresCompletados: 0 };
+    }
+
+    let autoresCompletados = 0;
+    tracks.forEach((tr, idx) => {
+      if ((tr.autor || "").trim()) return;
+      const trNorm = normalizar(tr.titulo);
+      let match = listaIA.find((ia) => trNorm && normalizar(ia.titulo) === trNorm);
+      if (!match && listaIA[idx] && (!trNorm || normalizar(listaIA[idx].titulo).includes(trNorm) || trNorm.includes(normalizar(listaIA[idx].titulo)))) {
+        match = listaIA[idx];
+      }
+      if (match && (match.autor || "").trim()) {
+        tr.autor = String(match.autor).trim();
+        autoresCompletados++;
+      }
+    });
+
+    return { cargados: 0, autoresCompletados };
   }
 
   function renderTracks() {
@@ -1533,6 +1574,7 @@
     $("inicioArtista").value = "";
     $("playlistUrl").value = "";
     setStatus("statusBusqueda", "");
+    setStatus("statusIaTemas", "");
 
     $("tituloDisco").value = "";
     $("anioDisco").value = "";
@@ -1773,7 +1815,7 @@
     }
   });
 
-  /* -------- Paso 2: Acciones de tabla -------- */
+  /* -------- Paso 2: Acciones de tabla + IA de temas/autorías -------- */
   $("btnAgregarTema").addEventListener("click", () => {
     tracks.push({
       n: String(tracks.length + 1).padStart(2, "0"),
@@ -1793,7 +1835,54 @@
     renderTracks();
   });
 
-  /* -------- Paso 3: Intérpretes, enlaces automáticos y Bandcamp -------- */
+  $("btnIaTemas").addEventListener("click", async () => {
+    sincronizarHaciaPaso3();
+    const titulo = $("tituloDisco").value.trim() || $("inicioTitulo").value.trim();
+    const artista = getPrimerInterprete() || $("inicioArtista").value.trim();
+    if (!titulo) {
+      return setStatus("statusIaTemas", "Completá primero el título del disco en el Paso 1 o Paso 3.", "err");
+    }
+
+    const btn = $("btnIaTemas");
+    try {
+      btn.disabled = true;
+      setStatus("statusIaTemas", "Consultando repertorio y autorías en Gemini...");
+      const res = await apiPost({
+        action: "generar_ficha_ia",
+        titulo,
+        artista,
+        anio: $("anioDisco").value.trim(),
+        tracklist: tracks.filter((t) => (t.titulo || "").trim())
+      });
+
+      const { cargados, autoresCompletados } = aplicarTracklistDesdeIA(res.tracklist);
+      if (res.fichaTecnica && !$("fichaTecnica").value.trim()) {
+        $("fichaTecnica").value = res.fichaTecnica;
+      }
+      if (res.anio && !$("anioDisco").value.trim()) {
+        $("anioDisco").value = res.anio;
+      }
+
+      renderTracks();
+
+      const notas = [];
+      if (cargados > 0) notas.push(`${cargados} tema(s) cargados`);
+      if (autoresCompletados > 0) notas.push(`${autoresCompletados} autoría(s) completadas`);
+      if (res.fichaTecnica && $("fichaTecnica").value.trim() === res.fichaTecnica) notas.push("ficha técnica precargada en Paso 3");
+
+      if (notas.length) {
+        setStatus("statusIaTemas", `Listo (${res.modelo || "Gemini"}): ${notas.join(" · ")}. Revisá antes de guardar.`, "ok");
+      } else {
+        setStatus("statusIaTemas", "La IA respondió pero no halló temas ni autorías nuevas para agregar.", "");
+      }
+    } catch (err) {
+      setStatus("statusIaTemas", err.message, "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  /* -------- Paso 3: Intérpretes, enlaces automáticos, Ficha IA y Bandcamp -------- */
   $("btnAgregarInterprete").addEventListener("click", () => {
     interpretes.push({ nombre: "", rol: "" });
     renderInterpretes();
@@ -1845,6 +1934,56 @@
       }
     } catch (err) {
       setStatus("statusEnlaces", err.message, "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("btnGenerarFichaIA").addEventListener("click", async () => {
+    const titulo = $("tituloDisco").value.trim() || $("inicioTitulo").value.trim();
+    const artista = getPrimerInterprete() || $("inicioArtista").value.trim();
+    if (!titulo) {
+      return setStatus("statusBandcamp", "Completá el título del disco antes de generar la ficha con IA.", "err");
+    }
+
+    const btn = $("btnGenerarFichaIA");
+    try {
+      btn.disabled = true;
+      setStatus("statusBandcamp", "Buscando créditos verificables del disco en Gemini...");
+      const res = await apiPost({
+        action: "generar_ficha_ia",
+        titulo,
+        artista,
+        anio: $("anioDisco").value.trim(),
+        tracklist: tracks.filter((t) => (t.titulo || "").trim())
+      });
+
+      const cambios = [];
+      if (res.fichaTecnica) {
+        const actual = $("fichaTecnica").value.trim();
+        $("fichaTecnica").value = actual ? actual + "\n\n" + res.fichaTecnica : res.fichaTecnica;
+        cambios.push("ficha técnica");
+      }
+      if (res.anio && !$("anioDisco").value.trim()) {
+        $("anioDisco").value = res.anio;
+        cambios.push("año");
+      }
+
+      const { cargados, autoresCompletados } = aplicarTracklistDesdeIA(res.tracklist);
+      if (cargados > 0) cambios.push(`${cargados} tema(s) en Paso 2`);
+      if (autoresCompletados > 0) cambios.push(`${autoresCompletados} autoría(s) en Paso 2`);
+
+      if (cambios.length) {
+        setStatus(
+          "statusBandcamp",
+          `Borrador IA (${res.modelo || "Gemini"}) — ${cambios.join(", ")}. Revisá antes de publicar.`,
+          "ok"
+        );
+      } else {
+        setStatus("statusBandcamp", "Sin datos nuevos para agregar a la ficha técnica.", "");
+      }
+    } catch (err) {
+      setStatus("statusBandcamp", err.message, "err");
     } finally {
       btn.disabled = false;
     }
