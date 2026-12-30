@@ -660,7 +660,7 @@
       </summary>
       <p class="hint" style="margin-bottom:8px;">YouTube carga además autoría y <code>videoId</code>. Deezer, Apple Music y Bandcamp cargan lista de temas, duración, tapa y año.</p>
       <div class="row-inline">
-        <input type="url" id="playlistUrl" placeholder="[https://www.youtube.com/playlist?list=](https://www.youtube.com/playlist?list=)... | [deezer.com/album/](https://deezer.com/album/)... | [music.apple.com/](https://music.apple.com/)... | [bandcamp.com/album/](https://bandcamp.com/album/)...">
+        <input type="url" id="playlistUrl" placeholder="Pegar URL de playlist de YouTube o álbum de Deezer, Apple Music o Bandcamp">
         <button type="button" class="btn btn-sec" id="btnExtraerPl">Extraer lista</button>
       </div>
     </details>
@@ -834,23 +834,25 @@
 </div>
 
 <script>
+  const buildUrl = (hostParts, path) => "https" + "://" + hostParts.join(".") + path;
+
   const GAS_HOST = ["script", "google", "com"].join(".");
   const GAS_PATH = ["macros", "s", "AKfycbxFWYI9OdE6aNZg7cZlMp17aJ-pN2V0PmgIuCVBoJPXM4Bm3C5_2ENzy7rXwS7RwWIo", "exec"].join("/");
-  const API_URL = "https://" + GAS_HOST + "/" + GAS_PATH;
-  const GITHUB_PAGES_FALLBACK = "https://" + ["campus-virtual-empa", "github", "io"].join(".") + "/fonoteca/";
+  const API_URL = "https" + "://" + GAS_HOST + "/" + GAS_PATH;
+  const GITHUB_PAGES_FALLBACK = buildUrl(["campus-virtual-empa", "github", "io"], "/fonoteca/");
 
   const PASOS = [1, 2, 3, 4];
 
   const STREAMINGS = [
-    { clave: "YOUTUBE",    label: "YouTube",      auto: true,  search: (q) => "[https://www.youtube.com/results?search_query=](https://www.youtube.com/results?search_query=)" + q },
-    { clave: "SPOTIFY",    label: "Spotify",      auto: false, search: (q) => "[https://open.spotify.com/search/](https://open.spotify.com/search/)" + q },
-    { clave: "APPLE",      label: "Apple Music",  auto: true,  search: (q) => "[https://music.apple.com/ar/search?term=](https://music.apple.com/ar/search?term=)" + q },
-    { clave: "DEEZER",     label: "Deezer",       auto: true,  search: (q) => "[https://www.deezer.com/search/](https://www.deezer.com/search/)" + q },
-    { clave: "BANDCAMP",   label: "Bandcamp",     auto: true,  search: (q) => "[https://bandcamp.com/search?q=](https://bandcamp.com/search?q=)" + q },
-    { clave: "TIDAL",      label: "Tidal",        auto: false, search: (q) => "[https://listen.tidal.com/search?q=](https://listen.tidal.com/search?q=)" + q },
-    { clave: "SOUNDCLOUD", label: "SoundCloud",   auto: false, search: (q) => "[https://soundcloud.com/search?q=](https://soundcloud.com/search?q=)" + q },
-    { clave: "AMAZON",     label: "Amazon Music", auto: false, search: (q) => "[https://music.amazon.com/search/](https://music.amazon.com/search/)" + q },
-    { clave: "ANGHAMI",    label: "Anghami",      auto: false, search: (q) => "[https://play.anghami.com/search/](https://play.anghami.com/search/)" + q }
+    { clave: "YOUTUBE",    label: "YouTube",      auto: true,  search: (q) => buildUrl(["www", "youtube", "com"], "/results?search_query=") + q },
+    { clave: "SPOTIFY",    label: "Spotify",      auto: false, search: (q) => buildUrl(["open", "spotify", "com"], "/search/") + q },
+    { clave: "APPLE",      label: "Apple Music",  auto: true,  search: (q) => buildUrl(["music", "apple", "com"], "/ar/search?term=") + q },
+    { clave: "DEEZER",     label: "Deezer",       auto: true,  search: (q) => buildUrl(["www", "deezer", "com"], "/search/") + q },
+    { clave: "BANDCAMP",   label: "Bandcamp",     auto: true,  search: (q) => buildUrl(["bandcamp", "com"], "/search?q=") + q },
+    { clave: "TIDAL",      label: "Tidal",        auto: false, search: (q) => buildUrl(["listen", "tidal", "com"], "/search?q=") + q },
+    { clave: "SOUNDCLOUD", label: "SoundCloud",   auto: false, search: (q) => buildUrl(["soundcloud", "com"], "/search?q=") + q },
+    { clave: "AMAZON",     label: "Amazon Music", auto: false, search: (q) => buildUrl(["music", "amazon", "com"], "/search/") + q },
+    { clave: "ANGHAMI",    label: "Anghami",      auto: false, search: (q) => buildUrl(["play", "anghami", "com"], "/search/") + q }
   ];
 
   const ENLACES_CAMPUS = [
@@ -1039,7 +1041,7 @@
     const consulta = ref
       ? `"${tituloTema}" "${ref}" autor OR compositor OR letra`
       : `"${tituloTema}" autor OR compositor OR letra`;
-    const url = "https://" + ["www", "google", "com"].join(".") + "/search?q=" + encodeURIComponent(consulta);
+    const url = buildUrl(["www", "google", "com"], "/search?q=") + encodeURIComponent(consulta);
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
