@@ -287,6 +287,30 @@
     .btn-icon:hover { background: #dee2ff; color: #222640; }
     .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
 
+    .btn-star {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid #c9cff2;
+      background: #fbfcff;
+      color: #9aa0bd;
+      font-size: 0.96rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-star:hover { background: #fff7df; color: #b88212; border-color: #e4c77b; }
+    .btn-star.is-active {
+      background: #fff2c6;
+      color: #b57b00;
+      border-color: #dfb44a;
+    }
+
     .btn-del {
       background: #f9e4e4;
       color: #7c2d2d;
@@ -390,7 +414,6 @@
     }
     .pill-pub { background: #e6f6ec; color: #1f5c35; border: 1px solid #b5e0c4; }
     .pill-bor { background: #eee4f5; color: #5d5068; border: 1px solid #d5c5e3; }
-    .pill-err { background: #f9e4e4; color: #7c2d2d; border: 1px solid #e6bebe; }
     .pill-auto { background: #e6f6ec; color: #1f5c35; border: 1px solid #b5e0c4; }
 
     /* Tabla de temas (Paso 2) */
@@ -438,7 +461,7 @@
     .perf-item { margin-bottom: 8px; }
     .perf-row {
       display: grid;
-      grid-template-columns: auto 1fr 1fr auto auto;
+      grid-template-columns: auto 1fr 1fr auto;
       gap: 8px;
       align-items: center;
     }
@@ -455,6 +478,13 @@
       padding: 0;
       font-size: 0.65rem;
       line-height: 1;
+    }
+
+    .perf-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .perf-item.is-principal .perf-row > input:first-of-type {
@@ -579,6 +609,7 @@
       .perf-row { grid-template-columns: 1fr; }
       .perf-order { flex-direction: row; gap: 6px; }
       .perf-order .btn-icon { min-width: 34px; height: 26px; }
+      .perf-actions { justify-content: flex-start; }
       .perf-tag { margin-left: 0; }
       .catalog-item { flex-direction: column; align-items: flex-start; }
     }
@@ -748,7 +779,7 @@
     </div>
 
     <div class="field">
-      <label>Intérpretes y roles <span style="font-weight:normal;color:#555a7a;">(el primero aparece como principal · usá ▲ / ▼ para reordenar · usá <strong>Bio IA</strong> para redactar o revisar <code>BIO_SINOPSIS</code> en <code>Personas</code>)</span></label>
+      <label>Intérpretes y roles <span style="font-weight:normal;color:#555a7a;">(el primero aparece como principal · <strong>▲ / ▼</strong> reordena · <strong>★</strong> marca protagonismo en el filtro de Instrumentos · <strong>Bio IA</strong> gestiona <code>BIO_SINOPSIS</code>)</span></label>
       <div id="listaInterpretes"></div>
       <button type="button" class="btn btn-sec btn-sm" id="btnAgregarInterprete">+ Agregar intérprete</button>
     </div>
@@ -865,7 +896,7 @@
   let catalogoCache = [];
   let filtroEstadoActivo = ""; // "" (todos), "BORRADOR" o "PUBLICADO"
   let tracks = [];
-  let interpretes = [{ nombre: "", rol: "" }];
+  let interpretes = [{ nombre: "", rol: "", protagonista: false }];
   let enlacesObj = {};
   let enlacesAutoSet = new Set();
   let faltantesUltimoRastreo = [];
@@ -939,7 +970,7 @@
   function setPrimerInterprete(nombre) {
     const val = String(nombre || "").trim();
     if (!val) return;
-    if (!interpretes.length) interpretes.push({ nombre: val, rol: "" });
+    if (!interpretes.length) interpretes.push({ nombre: val, rol: "", protagonista: false });
     else interpretes[0].nombre = val;
   }
 
@@ -1171,9 +1202,10 @@
   function renderInterpretes() {
     const cont = $("listaInterpretes");
     cont.innerHTML = "";
-    if (!interpretes.length) interpretes.push({ nombre: "", rol: "" });
+    if (!interpretes.length) interpretes.push({ nombre: "", rol: "", protagonista: false });
 
     interpretes.forEach((p, idx) => {
+      const esProt = Boolean(p.protagonista);
       const wrap = document.createElement("div");
       wrap.className = "perf-item" + (idx === 0 ? " is-principal" : "");
 
@@ -1186,15 +1218,27 @@
         </div>
         <input type="text" placeholder="Nombre completo (cruce con Personas EMPA)" value="${esc(p.nombre || "")}">
         <input type="text" placeholder="Rol / instrumento (ej: Guitarra)" value="${esc(p.rol || "")}">
-        <button type="button" class="btn btn-pastel btn-sm" title="Generar o revisar BIO_SINOPSIS">Bio IA</button>
-        <button type="button" class="btn-del" title="Quitar intérprete">×</button>
+        <div class="perf-actions">
+          <button type="button" class="btn-star ${esProt ? "is-active" : ""}" aria-pressed="${esProt}" title="Marcar protagonismo para el filtro de Instrumentos">${esProt ? "★" : "☆"}</button>
+          <button type="button" class="btn btn-pastel btn-sm" title="Generar o revisar BIO_SINOPSIS">Bio IA</button>
+          <button type="button" class="btn-del" title="Quitar intérprete">×</button>
+        </div>
       `;
 
-      const [orderBox, iNom, iRol, btnBio, btnDel] = row.children;
+      const [orderBox, iNom, iRol, actionsBox] = row.children;
       const [btnUp, btnDown] = orderBox.children;
+      const [btnStar, btnBio, btnDel] = actionsBox.children;
 
       btnUp.addEventListener("click", () => moverInterprete(idx, -1));
       btnDown.addEventListener("click", () => moverInterprete(idx, 1));
+
+      btnStar.addEventListener("click", () => {
+        const activo = !Boolean(interpretes[idx].protagonista);
+        interpretes[idx].protagonista = activo;
+        btnStar.classList.toggle("is-active", activo);
+        btnStar.setAttribute("aria-pressed", String(activo));
+        btnStar.textContent = activo ? "★" : "☆";
+      });
 
       const drawer = document.createElement("div");
       drawer.className = "bio-drawer is-hidden";
@@ -1417,8 +1461,12 @@
       ? d.tracklist.map((t) => ({ ...t, embeddable: true }))
       : [];
     interpretes = Array.isArray(d.interpretes) && d.interpretes.length
-      ? d.interpretes.map((p) => ({ ...p }))
-      : [{ nombre: "", rol: "" }];
+      ? d.interpretes.map((p) => ({
+          nombre: p.nombre || "",
+          rol: p.rol || "",
+          protagonista: Boolean(p.protagonista)
+        }))
+      : [{ nombre: "", rol: "", protagonista: false }];
 
     enlacesObj = {};
     if (Array.isArray(d.enlaces)) {
@@ -1567,7 +1615,7 @@
   $("btnNuevoDisco").addEventListener("click", () => {
     editandoId = "";
     tracks = [];
-    interpretes = [{ nombre: "", rol: "" }];
+    interpretes = [{ nombre: "", rol: "", protagonista: false }];
     enlacesObj = {};
     enlacesAutoSet = new Set();
     faltantesUltimoRastreo = [];
@@ -1886,7 +1934,7 @@
 
   /* -------- Paso 3: Intérpretes, enlaces automáticos, Ficha IA y Bandcamp -------- */
   $("btnAgregarInterprete").addEventListener("click", () => {
-    interpretes.push({ nombre: "", rol: "" });
+    interpretes.push({ nombre: "", rol: "", protagonista: false });
     renderInterpretes();
   });
 
@@ -2046,12 +2094,20 @@
         videoId: extraerVideoId(t.videoId)
       }));
 
+    const interpretesLimpios = interpretes
+      .filter((p) => (p.nombre || "").trim())
+      .map((p) => ({
+        nombre: String(p.nombre || "").trim(),
+        rol: String(p.rol || "").trim(),
+        protagonista: Boolean(p.protagonista)
+      }));
+
     const discoPayload = {
       estado: $("estadoDisco").value,
       titulo,
       anio: $("anioDisco").value.trim(),
       tapa: $("tapaDisco").value.trim(),
-      interpretes: interpretes.filter((p) => (p.nombre || "").trim()),
+      interpretes: interpretesLimpios,
       tracklist: tracklistLimpio,
       enlaces: Object.entries(enlacesObj)
         .filter(([, url]) => String(url || "").trim())
