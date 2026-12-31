@@ -785,7 +785,11 @@
     <div class="field">
       <label>Intérpretes y roles <span style="font-weight:normal;color:#555a7a;">(el primero aparece como principal · <strong>▲ / ▼</strong> reordena · <strong>★</strong> marca protagonismo en el filtro de Instrumentos · <strong>Bio IA</strong> gestiona <code>BIO_SINOPSIS</code>)</span></label>
       <div id="listaInterpretes"></div>
-      <button type="button" class="btn btn-sec btn-sm" id="btnAgregarInterprete">+ Agregar intérprete</button>
+      <div class="row-inline" style="gap:6px;">
+        <button type="button" class="btn btn-sec btn-sm" id="btnAgregarInterprete">+ Agregar intérprete</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnTraerFormacion" title="Importar músicos desde ## Formación de la ficha técnica (sin invitados)">Traer de ## Formación</button>
+      </div>
+      <div id="statusFormacion" class="status-line" style="margin-top:4px;margin-bottom:0;"></div>
     </div>
 
     <hr class="divider">
@@ -1161,6 +1165,93 @@
     return { cargados: 0, autoresCompletados };
   }
 
+  function extraerFormacionDesdeFicha(textoFicha) {
+    const lineas = String(textoFicha || "").replace(/\r\n/g, "\n").split("\n");
+    const salida = [];
+    let enFormacion = false;
+
+    for (let i = 0; i < lineas.length; i++) {
+      const raw = lineas[i].trim();
+      if (!raw) continue;
+
+      if (/^#{1,3}\s*/.test(raw)) {
+        const encNorm = normalizar(raw.replace(/^#{1,3}\s*/, ""));
+        if (/^formacion\b/.test(encNorm)) {
+          enFormacion = true;
+          continue;
+        }
+        if (enFormacion) break;
+        continue;
+      }
+
+      if (enFormacion && /^---+\s*$/.test(raw)) break;
+      if (!enFormacion) continue;
+
+      const idxPipe = raw.indexOf("|");
+      if (idxPipe === -1) continue;
+
+      const rol = raw.slice(0, idxPipe).replace(/^[•*\-\u2022]+\s*/, "").trim();
+      const nombresRaw = raw.slice(idxPipe + 1).trim();
+      if (!rol || !nombresRaw) continue;
+
+      const nombres = nombresRaw
+        .split(/\s*[,;\/]\s*|\s+y\s+/i)
+        .map((n) => n.trim())
+        .filter(Boolean);
+
+      nombres.forEach((nombre) => {
+        salida.push({ nombre, rol });
+      });
+    }
+
+    return salida;
+  }
+
+  function inyectarFormacionEnInterpretes(textoFicha) {
+    const hallados = extraerFormacionDesdeFicha(textoFicha);
+    if (!hallados.length) return { agregados: 0, actualizados: 0, totalHallados: 0 };
+
+    interpretes = interpretes.filter((p) => (p.nombre || "").trim() || (p.rol || "").trim());
+
+    const porNombre = new Map();
+    interpretes.forEach((p) => {
+      const k = normalizar(p.nombre);
+      if (k && !porNombre.has(k)) porNombre.set(k, p);
+    });
+
+    let agregados = 0;
+    let actualizados = 0;
+
+    hallados.forEach(({ nombre, rol }) => {
+      const k = normalizar(nombre);
+      if (!k) return;
+
+      if (porNombre.has(k)) {
+        const existente = porNombre.get(k);
+        const rolActual = String(existente.rol || "").trim();
+        if (!rolActual) {
+          existente.rol = rol;
+          actualizados++;
+        } else if (!normalizar(rolActual).includes(normalizar(rol))) {
+          existente.rol = rolActual + ", " + rol;
+          actualizados++;
+        }
+      } else {
+        const nuevo = { nombre, rol, protagonista: false };
+        interpretes.push(nuevo);
+        porNombre.set(k, nuevo);
+        agregados++;
+      }
+    });
+
+    if (!interpretes.length) {
+      interpretes.push({ nombre: "", rol: "", protagonista: false });
+    }
+
+    renderInterpretes();
+    return { agregados, actualizados, totalHallados: hallados.length };
+  }
+
   function renderTracks() {
     const tbody = $("tbodyTracks");
     tbody.innerHTML = "";
@@ -1440,6 +1531,7 @@
     $("boxNotasRef").classList.toggle("is-show", Boolean(notas));
     $("txtNotasRef").textContent = notas;
     actualizarPreviewTapa();
+    setStatus("statusFormacion", "");
     setStatus("statusEnlaces", "");
     setStatus("statusBandcamp", "");
     renderInterpretes();
@@ -1667,6 +1759,7 @@
     $("playlistUrl").value = "";
     setStatus("statusBusqueda", "");
     setStatus("statusIaTemas", "");
+    setStatus("statusFormacion", "");
 
     $("tituloDisco").value = "";
     $("anioDisco").value = "";
@@ -1948,8 +2041,10 @@
       });
 
       const { cargados, autoresCompletados } = aplicarTracklistDesdeIA(res.tracklist);
+      let formacionIA = { agregados: 0, actualizados: 0 };
       if (res.fichaTecnica && !$("fichaTecnica").value.trim()) {
         $("fichaTecnica").value = res.fichaTecnica;
+        formacionIA = inyectarFormacionEnInterpretes(res.fichaTecnica);
       }
       if (res.anio && !$("anioDisco").value.trim()) {
         $("anioDisco").value = res.anio;
@@ -1961,6 +2056,7 @@
       if (cargados > 0) notas.push(`${cargados} tema(s) cargados`);
       if (autoresCompletados > 0) notas.push(`${autoresCompletados} autoría(s) completadas`);
       if (res.fichaTecnica && $("fichaTecnica").value.trim() === res.fichaTecnica) notas.push("ficha técnica precargada en Paso 3");
+      if (formacionIA.agregados > 0) notas.push(`${formacionIA.agregados} intérprete(s) desde ## Formación`);
 
       if (notas.length) {
         setStatus("statusIaTemas", `Listo (${res.modelo || "Gemini"}): ${notas.join(" · ")}. Revisá antes de guardar.`, "ok");
@@ -1978,6 +2074,25 @@
   $("btnAgregarInterprete").addEventListener("click", () => {
     interpretes.push({ nombre: "", rol: "", protagonista: false });
     renderInterpretes();
+  });
+
+  $("btnTraerFormacion").addEventListener("click", () => {
+    const ficha = $("fichaTecnica").value.trim();
+    if (!ficha) {
+      return setStatus("statusFormacion", "La ficha técnica está vacía. Generala con IA o pegala primero.", "err");
+    }
+    const { agregados, actualizados, totalHallados } = inyectarFormacionEnInterpretes(ficha);
+    if (!totalHallados) {
+      return setStatus("statusFormacion", "No se encontró una sección ## Formación con líneas 'Instrumento | Nombre'.", "err");
+    }
+    const partes = [];
+    if (agregados > 0) partes.push(`${agregados} intérprete(s) agregado(s)`);
+    if (actualizados > 0) partes.push(`${actualizados} rol(es) completado(s)`);
+    if (partes.length) {
+      setStatus("statusFormacion", `Formación importada: ${partes.join(" · ")}.`, "ok");
+    } else {
+      setStatus("statusFormacion", "Todos los músicos de ## Formación ya estaban cargados con sus roles.", "");
+    }
   });
 
   $("btnBuscarEnlaces").addEventListener("click", async () => {
@@ -2055,6 +2170,9 @@
         const actual = $("fichaTecnica").value.trim();
         $("fichaTecnica").value = actual ? actual + "\n\n" + res.fichaTecnica : res.fichaTecnica;
         cambios.push("ficha técnica");
+        const { agregados, actualizados } = inyectarFormacionEnInterpretes(res.fichaTecnica);
+        if (agregados > 0) cambios.push(`${agregados} intérprete(s) de ## Formación`);
+        if (actualizados > 0) cambios.push(`${actualizados} rol(es) completado(s)`);
       }
       if (res.anio && !$("anioDisco").value.trim()) {
         $("anioDisco").value = res.anio;
