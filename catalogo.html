@@ -96,57 +96,73 @@
       white-space: nowrap;
     }
 
-    /* Buscador + Pestañas */
+    /* Barra unificada: buscador + selector de modos */
     .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
       margin-bottom: 16px;
     }
 
-    .search-box {
-      position: relative;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 12px 16px;
-      font-size: 0.95rem;
-      color: var(--text);
+    .search-bar-unified {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      outline: none;
+      border-radius: var(--radius);
+      padding: 4px 6px 4px 4px;
+      box-shadow: var(--shadow);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .search-box input:focus {
+    .search-bar-unified:focus-within {
       border-color: var(--sky);
       box-shadow: 0 0 0 3px rgba(180, 223, 239, 0.45);
     }
 
+    .search-bar-unified input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 9px 12px;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-bar-unified input::placeholder {
+      color: var(--muted);
+    }
+
     .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      padding-left: 6px;
+      border-left: 1px solid var(--border);
     }
 
     .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      padding: 8px 16px;
-      border-radius: 999px;
+      padding: 7px 13px;
+      border-radius: 10px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: var(--bg);
+      color: var(--text);
     }
 
     .tab-btn.active {
       background: var(--sky);
       color: #163a49;
-      border-color: transparent;
     }
 
     /* Barra A-Z con scroll horizontal móvil */
@@ -229,6 +245,29 @@
 
     .filter-clear-btn:hover {
       background: rgba(44, 48, 64, 0.16);
+    }
+
+    .filter-toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-toggle-btn:hover {
+      background: var(--periwinkle);
+      color: var(--text);
+    }
+
+    .filter-toggle-btn.is-active {
+      background: var(--periwinkle);
+      color: var(--badge-doc-text);
+      border-color: #c5cef5;
     }
 
     /* Grilla de Discos */
@@ -571,14 +610,45 @@
       border-radius: 999px;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .header {
         flex-direction: column;
         align-items: flex-start;
       }
+
+      .search-bar-unified {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0;
+        gap: 0;
+        overflow: hidden;
+      }
+
+      .search-bar-unified input {
+        width: 100%;
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 5px;
+        border-left: 0;
+        background: #f4f6fc;
+      }
+
+      .tab-btn {
+        padding: 7px 4px;
+        font-size: 0.81rem;
+        text-align: center;
+      }
+
       .discos-grid {
         grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       }
+
       .instrumentos-grid {
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       }
@@ -599,19 +669,19 @@
     </header>
 
     <section class="controls">
-      <div class="search-box">
+      <div class="search-bar-unified">
         <input
           type="search"
           id="buscador"
-          placeholder="Buscar por disco, intérprete o instrumento…"
+          placeholder="Buscar disco, intérprete o instrumento…"
           autocomplete="off"
+          aria-label="Buscar en la Fonoteca"
         />
-      </div>
-
-      <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-vista="discos" role="tab">Discos</button>
-        <button class="tab-btn" data-vista="interpretes" role="tab">Intérpretes</button>
-        <button class="tab-btn" data-vista="instrumentos" role="tab">Instrumentos</button>
+        <div class="tabs" role="tablist" aria-label="Secciones del catálogo">
+          <button type="button" class="tab-btn active" data-vista="discos" role="tab" aria-selected="true">Discos</button>
+          <button type="button" class="tab-btn" data-vista="interpretes" role="tab" aria-selected="false">Intérpretes</button>
+          <button type="button" class="tab-btn" data-vista="instrumentos" role="tab" aria-selected="false">Instrumentos</button>
+        </div>
       </div>
     </section>
 
@@ -623,7 +693,7 @@
     </main>
 
     <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
-      <button class="load-more-btn" id="loadMoreBtn">Ver más</button>
+      <button type="button" class="load-more-btn" id="loadMoreBtn">Ver más</button>
     </div>
   </div>
 
@@ -632,7 +702,7 @@
     <div class="modal">
       <div class="modal-head">
         <div class="modal-title" id="modalTitle"></div>
-        <button class="modal-close" id="modalClose" aria-label="Cerrar">×</button>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Cerrar">×</button>
       </div>
       <p class="modal-text" id="modalText"></p>
       <div class="modal-detail" id="modalDetail"></div>
@@ -644,6 +714,8 @@
   </div>
 
   <script>
+    const IK_INST = 'https' + '://' + ['ik', 'imagekit', 'io'].join('.') + '/BiblioDigitalEmpa/Iconos/Instrumentos/';
+
     const TEXTOS_MODAL = {
       DOCENCIA_SI: 'Intérprete actualmente a cargo de cátedras en nuestra Escuela.',
       DOCENCIA_NO: 'Intérprete que integró el equipo docente de nuestra Escuela.',
@@ -652,26 +724,26 @@
 
     const INSTRUMENTOS_OFICIALES = [
       { id: 'acordeon',    nombre: 'Acordeón',    color: '#fffcd6', icono: '', keywords: ['acordeon'] },
-      { id: 'aerofonos',   nombre: 'Aerófonos',   color: '#fffbc2', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/aerofonos.png?updatedAt=1793471748894', keywords: ['aerofono', 'quena', 'siku', 'zampona', 'erke', 'erkencho', 'tarka'] },
-      { id: 'armonica',    nombre: 'Armónica',    color: '#fffab3', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/Armonica.png?updatedAt=1793471748888', keywords: ['armonica'] },
-      { id: 'bandoneon',   nombre: 'Bandoneón',   color: '#fff2cc', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/bandoneon.png?updatedAt=1793471748870', keywords: ['bandoneon'] },
-      { id: 'canto',       nombre: 'Canto',       color: '#ffe9b0', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/canto.png', keywords: ['canto', 'voz', 'voces', 'cantante'] },
-      { id: 'clarinete',   nombre: 'Clarinete',   color: '#ffe39c', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/clarinete.png?updatedAt=1793471748691', keywords: ['clarinete'] },
-      { id: 'flauta',      nombre: 'Flauta',      color: '#edd8a4', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/flauta.png?updatedAt=1793471748751', keywords: ['flauta'] },
-      { id: 'saxo',        nombre: 'Saxo',        color: '#ebdfc0', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/saxo.png?updatedAt=1793471748779', keywords: ['saxo', 'saxofon'] },
+      { id: 'aerofonos',   nombre: 'Aerófonos',   color: '#fffbc2', icono: IK_INST + 'aerofonos.png?updatedAt=1793471748894', keywords: ['aerofono', 'quena', 'siku', 'zampona', 'erke', 'erkencho', 'tarka'] },
+      { id: 'armonica',    nombre: 'Armónica',    color: '#fffab3', icono: IK_INST + 'Armonica.png?updatedAt=1793471748888', keywords: ['armonica'] },
+      { id: 'bandoneon',   nombre: 'Bandoneón',   color: '#fff2cc', icono: IK_INST + 'bandoneon.png?updatedAt=1793471748870', keywords: ['bandoneon'] },
+      { id: 'canto',       nombre: 'Canto',       color: '#ffe9b0', icono: IK_INST + 'canto.png', keywords: ['canto', 'voz', 'voces', 'cantante'] },
+      { id: 'clarinete',   nombre: 'Clarinete',   color: '#ffe39c', icono: IK_INST + 'clarinete.png?updatedAt=1793471748691', keywords: ['clarinete'] },
+      { id: 'flauta',      nombre: 'Flauta',      color: '#edd8a4', icono: IK_INST + 'flauta.png?updatedAt=1793471748751', keywords: ['flauta'] },
+      { id: 'saxo',        nombre: 'Saxo',        color: '#ebdfc0', icono: IK_INST + 'saxo.png?updatedAt=1793471748779', keywords: ['saxo', 'saxofon'] },
       { id: 'trombon',     nombre: 'Trombón',     color: '#f0e1b9', icono: '', keywords: ['trombon'] },
-      { id: 'trompeta',    nombre: 'Trompeta',    color: '#e3d4ac', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/trompeta.png?updatedAt=1793471748865', keywords: ['trompeta', 'flugel'] },
-      { id: 'bajo',        nombre: 'Bajo',        color: '#baded3', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/Bajo.png?updatedAt=1793471748693', keywords: ['bajo'] },
-      { id: 'charango',    nombre: 'Charango',    color: '#cef2e7', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/charango.png?updatedAt=1793471748842', keywords: ['charango', 'ronroco'] },
-      { id: 'contrabajo',  nombre: 'Contrabajo',  color: '#d6fff3', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/contrabajo.png?updatedAt=1793471748807', keywords: ['contrabajo'] },
-      { id: 'guitarra',    nombre: 'Guitarra',    color: '#ebfff9', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/Guitarra.png?updatedAt=1793471748688', keywords: ['guitarra'] },
-      { id: 'piano',       nombre: 'Piano',       color: '#e4ebe8', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/Piano.png?updatedAt=1793471747955', keywords: ['piano', 'teclado', 'keytar'] },
-      { id: 'violin',      nombre: 'Violín',      color: '#d1ffeb', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/violin.png?updatedAt=1793471748827', keywords: ['violin'] },
-      { id: 'violonchelo', nombre: 'Violonchelo', color: '#b3e3ce', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/Violonchelo.png', keywords: ['violonchelo', 'cello', 'chelo'] },
-      { id: 'bateria',     nombre: 'Batería',     color: '#f0f0f0', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/Bata_2.png?updatedAt=1793471748739', keywords: ['bateria'] },
-      { id: 'percusion',   nombre: 'Percusión',   color: '#f7eded', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/percu.png?updatedAt=1793471748832', keywords: ['percusion', 'bombo', 'cajon', 'conga', 'timbal', 'pandero'] },
-      { id: 'vibrafono',   nombre: 'Vibráfono',   color: '#dedede', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/vibrafono.png?updatedAt=1798500591917', keywords: ['vibrafono'] },
-      { id: 'conjuntos',   nombre: 'Conjuntos',   color: '#e8ebff', icono: 'https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Instrumentos/conjunto_1.png?updatedAt=1793471748949', keywords: ['conjunto', 'orquesta', 'ensamble', 'trio', 'cuarteto', 'quinteto', 'grupo', 'duo', 'banda', 'proyecto'] }
+      { id: 'trompeta',    nombre: 'Trompeta',    color: '#e3d4ac', icono: IK_INST + 'trompeta.png?updatedAt=1793471748865', keywords: ['trompeta', 'flugel'] },
+      { id: 'bajo',        nombre: 'Bajo',        color: '#baded3', icono: IK_INST + 'Bajo.png?updatedAt=1793471748693', keywords: ['bajo'] },
+      { id: 'charango',    nombre: 'Charango',    color: '#cef2e7', icono: IK_INST + 'charango.png?updatedAt=1793471748842', keywords: ['charango', 'ronroco'] },
+      { id: 'contrabajo',  nombre: 'Contrabajo',  color: '#d6fff3', icono: IK_INST + 'contrabajo.png?updatedAt=1793471748807', keywords: ['contrabajo'] },
+      { id: 'guitarra',    nombre: 'Guitarra',    color: '#ebfff9', icono: IK_INST + 'Guitarra.png?updatedAt=1793471748688', keywords: ['guitarra'] },
+      { id: 'piano',       nombre: 'Piano',       color: '#e4ebe8', icono: IK_INST + 'Piano.png?updatedAt=1793471747955', keywords: ['piano', 'teclado', 'keytar'] },
+      { id: 'violin',      nombre: 'Violín',      color: '#d1ffeb', icono: IK_INST + 'violin.png?updatedAt=1793471748827', keywords: ['violin'] },
+      { id: 'violonchelo', nombre: 'Violonchelo', color: '#b3e3ce', icono: IK_INST + 'Violonchelo.png?updatedAt=1793471748827', keywords: ['violonchelo', 'cello', 'chelo'] },
+      { id: 'bateria',     nombre: 'Batería',     color: '#f0f0f0', icono: IK_INST + 'Bata_2.png?updatedAt=1793471748739', keywords: ['bateria'] },
+      { id: 'percusion',   nombre: 'Percusión',   color: '#f7eded', icono: IK_INST + 'percu.png?updatedAt=1793471748832', keywords: ['percusion', 'bombo', 'cajon', 'conga', 'timbal', 'pandero'] },
+      { id: 'vibrafono',   nombre: 'Vibráfono',   color: '#dedede', icono: IK_INST + 'vibrafono.png?updatedAt=1798500591917', keywords: ['vibrafono'] },
+      { id: 'conjuntos',   nombre: 'Conjuntos',   color: '#e8ebff', icono: IK_INST + 'conjunto_1.png?updatedAt=1793471748949', keywords: ['conjunto', 'orquesta', 'ensamble', 'trio', 'cuarteto', 'quinteto', 'grupo', 'duo', 'banda', 'proyecto'] }
     ];
 
     const POR_PAGINA = 24;
@@ -685,6 +757,7 @@
       vista: 'discos',
       consulta: '',
       instrumentoActivo: null,
+      incluirParticipaciones: false,
       letraActiva: 'A',
       limite: POR_PAGINA
     };
@@ -731,21 +804,56 @@
         .replace(/"/g, '&quot;');
     }
 
-    function discoCoincideInstrumento(disco, instDef) {
-      const textoInterpretes = (disco.interpretes || [])
-        .map(it => `${it.nombre || ''} ${it.instrumento || ''}`)
-        .join(' ');
-      const textoNorm = normalizar(textoInterpretes);
-      const tituloNorm = normalizar(disco.titulo || '');
+    function textoCoincideTermino(textoNorm, terminoNorm) {
+      if (!textoNorm || !terminoNorm) return false;
+      if (terminoNorm === 'bajo') {
+        return textoNorm.replace(/contrabajo/g, ' ').includes('bajo');
+      }
+      return textoNorm.includes(terminoNorm);
+    }
 
-      return instDef.keywords.some(kw => {
-        const k = normalizar(kw);
-        if (k === 'bajo') {
-          const sinContra = textoNorm.replace(/contrabajo/g, ' ');
-          return sinContra.includes('bajo');
-        }
-        return textoNorm.includes(k) || (instDef.id === 'conjuntos' && tituloNorm.includes(k));
-      });
+    function textoCoincideInstrumento(textoNorm, instDef) {
+      return instDef.keywords.some(kw => textoCoincideTermino(textoNorm, normalizar(kw)));
+    }
+
+    function instrumentosRelacionadosConConsulta(qNorm) {
+      if (!qNorm || qNorm.length < 3) return [];
+      return INSTRUMENTOS_OFICIALES.filter(def =>
+        normalizar(def.nombre).includes(qNorm) ||
+        def.keywords.some(kw => {
+          const k = normalizar(kw);
+          return k === qNorm || (qNorm.length >= 4 && (k.includes(qNorm) || qNorm.includes(k)));
+        })
+      );
+    }
+
+    function obtenerProtagonistasDisco(disco) {
+      const lista = Array.isArray(disco.interpretes) ? disco.interpretes : [];
+      const marcados = lista.filter(it => it && it.protagonista === true);
+      if (marcados.length > 0) return marcados;
+
+      // Transición automática para discos aún sin marca manual: primer intérprete con instrumento cargado
+      const primeroConInst = lista.find(it => it && String(it.instrumento || '').trim());
+      if (primeroConInst) return [primeroConInst];
+      return lista.slice(0, 1);
+    }
+
+    function clasificarDiscoParaInstrumento(disco, instDef) {
+      const lista = Array.isArray(disco.interpretes) ? disco.interpretes : [];
+
+      if (instDef.id === 'conjuntos') {
+        const textoConj = normalizar(
+          [disco.titulo || ''].concat(lista.map(it => `${it.nombre || ''} ${it.instrumento || ''}`)).join(' ')
+        );
+        return textoCoincideInstrumento(textoConj, instDef) ? 'protagonista' : null;
+      }
+
+      const protagonistas = obtenerProtagonistasDisco(disco);
+      const esProt = protagonistas.some(it => textoCoincideInstrumento(normalizar(it.instrumento), instDef));
+      if (esProt) return 'protagonista';
+
+      const esPart = lista.some(it => textoCoincideInstrumento(normalizar(it.instrumento), instDef));
+      return esPart ? 'participacion' : null;
     }
 
     function construirIndices() {
@@ -761,10 +869,13 @@
               clave: key,
               nombre,
               letra: primeraLetra(nombre),
+              instrumentos: new Set(),
               discos: []
             });
           }
           const entry = mapInt.get(key);
+          const instNorm = normalizar(it.instrumento);
+          if (instNorm) entry.instrumentos.add(instNorm);
           if (!entry.discos.some(d => d.id === disco.id)) {
             entry.discos.push({
               id: disco.id,
@@ -777,12 +888,39 @@
       });
 
       estado.interpretesIdx = Array.from(mapInt.values())
+        .map(item => ({
+          ...item,
+          instrumentosTexto: Array.from(item.instrumentos).join(' ')
+        }))
         .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
       estado.instrumentosIdx = INSTRUMENTOS_OFICIALES.map(def => {
-        const cantidad = estado.discos.filter(d => discoCoincideInstrumento(d, def)).length;
-        return { ...def, cantidad };
+        let cantProtagonistas = 0;
+        let cantParticipaciones = 0;
+        estado.discos.forEach(d => {
+          const rol = clasificarDiscoParaInstrumento(d, def);
+          if (rol === 'protagonista') cantProtagonistas++;
+          else if (rol === 'participacion') cantParticipaciones++;
+        });
+        return {
+          ...def,
+          cantProtagonistas,
+          cantParticipaciones,
+          cantTotal: cantProtagonistas + cantParticipaciones
+        };
       });
+    }
+
+    function actualizarPlaceholder() {
+      if (estado.vista === 'discos') {
+        els.buscador.placeholder = estado.instrumentoActivo
+          ? `Buscar dentro de ${estado.instrumentoActivo.nombre}…`
+          : 'Buscar disco, intérprete o instrumento…';
+      } else if (estado.vista === 'interpretes') {
+        els.buscador.placeholder = 'Buscar intérprete por nombre o instrumento…';
+      } else {
+        els.buscador.placeholder = 'Filtrar instrumentos…';
+      }
     }
 
     function infoSello(claveNormalizada) {
@@ -865,19 +1003,40 @@
 
       const inst = estado.instrumentoActivo;
       const iconHtml = inst.icono ? `<img src="${escaparHtml(inst.icono)}" alt="" />` : '';
+      const mostrarTogglePart = inst.cantParticipaciones > 0 && inst.cantProtagonistas > 0;
+      const toggleHtml = mostrarTogglePart
+        ? `<button type="button" class="filter-toggle-btn ${estado.incluirParticipaciones ? 'is-active' : ''}" id="btnTogglePart">
+            ${estado.incluirParticipaciones
+              ? `Incluyendo participaciones (${inst.cantParticipaciones}) ✓`
+              : `Incluir participaciones (${inst.cantParticipaciones})`}
+          </button>`
+        : '';
+
       els.filterChipBar.innerHTML = `
         <span class="filter-chip" style="background:${escaparHtml(inst.color)};">
           ${iconHtml}
           <span>Instrumento: ${escaparHtml(inst.nombre)}</span>
           <button type="button" class="filter-clear-btn" id="btnQuitarFiltroInst" aria-label="Quitar filtro">×</button>
         </span>
+        ${toggleHtml}
       `;
       els.filterChipBar.style.display = 'flex';
+
       document.getElementById('btnQuitarFiltroInst').addEventListener('click', () => {
         estado.instrumentoActivo = null;
+        estado.incluirParticipaciones = false;
         estado.limite = POR_PAGINA;
         render();
       });
+
+      const btnPart = document.getElementById('btnTogglePart');
+      if (btnPart) {
+        btnPart.addEventListener('click', () => {
+          estado.incluirParticipaciones = !estado.incluirParticipaciones;
+          estado.limite = POR_PAGINA;
+          render();
+        });
+      }
     }
 
     function renderBarraAZ() {
@@ -890,7 +1049,7 @@
       const botones = LETRAS.map(l => {
         const active = estado.letraActiva === l ? 'active' : '';
         const dis = !disponibles.has(l) ? 'disabled' : '';
-        return `<button class="az-btn ${active}" data-letra="${l}" ${dis}>${l}</button>`;
+        return `<button type="button" class="az-btn ${active}" data-letra="${l}" ${dis}>${l}</button>`;
       }).join('');
 
       els.azBar.innerHTML = botones;
@@ -901,16 +1060,24 @@
       let filtrados = estado.discos;
 
       if (estado.instrumentoActivo) {
-        filtrados = filtrados.filter(d => discoCoincideInstrumento(d, estado.instrumentoActivo));
+        const inst = estado.instrumentoActivo;
+        filtrados = filtrados.filter(d => {
+          const rol = clasificarDiscoParaInstrumento(d, inst);
+          if (rol === 'protagonista') return true;
+          return estado.incluirParticipaciones && rol === 'participacion';
+        });
       }
 
       if (q) {
+        const instRel = instrumentosRelacionadosConConsulta(q);
         filtrados = filtrados.filter(d => {
           if (normalizar(d.titulo).includes(q)) return true;
           if (String(d.anio || '').includes(q)) return true;
-          return (d.interpretes || []).some(it =>
-            normalizar(it.nombre).includes(q) || normalizar(it.instrumento).includes(q)
+          const matchDirecto = (d.interpretes || []).some(it =>
+            normalizar(it.nombre).includes(q) || textoCoincideTermino(normalizar(it.instrumento), q)
           );
+          if (matchDirecto) return true;
+          return instRel.some(def => clasificarDiscoParaInstrumento(d, def) !== null);
         });
       }
 
@@ -937,9 +1104,17 @@
     }
 
     function renderInterpretes(q) {
-      const filtrados = q
-        ? estado.interpretesIdx.filter(i => normalizar(i.nombre).includes(q))
-        : estado.interpretesIdx.filter(i => i.letra === estado.letraActiva);
+      let filtrados;
+      if (q) {
+        const instRel = instrumentosRelacionadosConConsulta(q);
+        filtrados = estado.interpretesIdx.filter(item => {
+          if (normalizar(item.nombre).includes(q)) return true;
+          if (textoCoincideTermino(item.instrumentosTexto, q)) return true;
+          return instRel.some(def => textoCoincideInstrumento(item.instrumentosTexto, def));
+        });
+      } else {
+        filtrados = estado.interpretesIdx.filter(i => i.letra === estado.letraActiva);
+      }
 
       if (!filtrados.length) {
         const msg = q
@@ -954,7 +1129,7 @@
       const html = visibles.map(item => {
         const sello = infoSello(item.clave);
         const selloHtml = sello
-          ? `<button class="sello-btn ${sello.clase}" data-clave="${escaparHtml(item.clave)}" data-nombre="${escaparHtml(item.nombre)}">${sello.etiqueta}</button>`
+          ? `<button type="button" class="sello-btn ${sello.clase}" data-clave="${escaparHtml(item.clave)}" data-nombre="${escaparHtml(item.nombre)}">${sello.etiqueta}</button>`
           : '';
 
         const discosHtml = item.discos.map(d => `
@@ -981,7 +1156,10 @@
 
     function renderInstrumentos(q) {
       const filtrados = q
-        ? estado.instrumentosIdx.filter(i => normalizar(i.nombre).includes(q))
+        ? estado.instrumentosIdx.filter(i =>
+            normalizar(i.nombre).includes(q) ||
+            i.keywords.some(kw => normalizar(kw).includes(q))
+          )
         : estado.instrumentosIdx;
 
       if (!filtrados.length) {
@@ -991,13 +1169,17 @@
       }
 
       const html = filtrados.map(inst => {
-        const inactivo = inst.cantidad === 0;
+        const inactivo = inst.cantTotal === 0;
         const iconHtml = inst.icono
           ? `<img src="${escaparHtml(inst.icono)}" alt="${escaparHtml(inst.nombre)}" loading="lazy" />`
           : `<span class="inst-icon-placeholder">♪</span>`;
-        const sub = inactivo
-          ? 'Próximamente'
-          : `${inst.cantidad} ${inst.cantidad === 1 ? 'disco' : 'discos'}`;
+
+        let sub = 'Próximamente';
+        if (inst.cantProtagonistas > 0) {
+          sub = `${inst.cantProtagonistas} ${inst.cantProtagonistas === 1 ? 'disco' : 'discos'}`;
+        } else if (inst.cantParticipaciones > 0) {
+          sub = `${inst.cantParticipaciones} ${inst.cantParticipaciones === 1 ? 'participación' : 'participaciones'}`;
+        }
 
         return `
           <button
@@ -1022,6 +1204,7 @@
 
     function render() {
       const q = normalizar(estado.consulta);
+      actualizarPlaceholder();
       renderFilterChip();
       renderBarraAZ();
 
@@ -1034,17 +1217,29 @@
       }
     }
 
-    function activarPestana(vista) {
+    function activarPestana(vista, limpiarConsulta = false) {
       estado.vista = vista;
       estado.limite = POR_PAGINA;
+      if (limpiarConsulta) {
+        estado.consulta = '';
+        els.buscador.value = '';
+      }
+      if (vista !== 'discos') {
+        estado.instrumentoActivo = null;
+        estado.incluirParticipaciones = false;
+      }
       document.querySelectorAll('.tab-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.vista === vista);
+        const esActiva = b.dataset.vista === vista;
+        b.classList.toggle('active', esActiva);
+        b.setAttribute('aria-selected', String(esActiva));
       });
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        activarPestana(btn.dataset.vista);
+        const nuevaVista = btn.dataset.vista;
+        if (nuevaVista === estado.vista && !estado.instrumentoActivo) return;
+        activarPestana(nuevaVista, true);
         render();
       });
     });
@@ -1080,10 +1275,9 @@
       if (instBtn && !instBtn.disabled) {
         const inst = estado.instrumentosIdx.find(i => i.id === instBtn.dataset.instId);
         if (inst) {
+          activarPestana('discos', true);
           estado.instrumentoActivo = inst;
-          estado.consulta = '';
-          els.buscador.value = '';
-          activarPestana('discos');
+          estado.incluirParticipaciones = inst.cantProtagonistas === 0;
           render();
         }
       }
@@ -1101,7 +1295,7 @@
       const params = new URLSearchParams(window.location.search);
       const vistaParam = (params.get('vista') || '').trim().toLowerCase();
       if (vistaParam === 'interpretes' || vistaParam === 'instrumentos' || vistaParam === 'discos') {
-        activarPestana(vistaParam);
+        activarPestana(vistaParam, false);
       }
 
       try {
