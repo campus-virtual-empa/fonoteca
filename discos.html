@@ -670,7 +670,7 @@
       <h2>Cargar disco nuevo</h2>
       <button type="button" class="btn btn-ghost btn-sm" id="btnCargaManual">Cargar a mano →</button>
     </div>
-    <p class="hint">Buscá por título e intérprete para traer los temas de YouTube ordenados, la tapa, el año, los créditos y los enlaces de plataformas (incluido rastreo IA verificado para Spotify, Tidal, Amazon Music y SoundCloud).</p>
+    <p class="hint">Buscá por título e intérprete para traer los temas de YouTube ordenados, la tapa, el año, los créditos y los enlaces disponibles.</p>
 
     <div class="grid-2">
       <div class="field">
@@ -794,7 +794,7 @@
       <span class="section-title" style="margin:0;">Plataformas de streaming</span>
       <button type="button" class="btn btn-sec btn-sm" id="btnBuscarEnlaces">Buscar enlaces automáticos</button>
     </div>
-    <p class="hint">YouTube, Deezer, Apple Music, Bandcamp, Spotify, Tidal, Amazon Music y SoundCloud se rastrean automáticamente (con validación). Usá 🔍 para revisar o completar manualmente.</p>
+    <p class="hint">Deezer, Apple Music, YouTube y Bandcamp se rastrean automáticamente. Usá 🔍 para abrir la búsqueda oficial de cualquier plataforma.</p>
     <div id="statusEnlaces" class="status-line" style="margin-top:0;margin-bottom:8px;"></div>
     <div class="link-grid" id="gridStreamings"></div>
 
@@ -910,13 +910,13 @@
 
   const STREAMINGS = [
     { clave: "YOUTUBE",    label: "YouTube",      auto: true,  search: (q) => buildUrl(["www", "youtube", "com"], "/results?search_query=") + q },
-    { clave: "SPOTIFY",    label: "Spotify",      auto: true,  search: (q) => buildUrl(["open", "spotify", "com"], "/search/") + q },
+    { clave: "SPOTIFY",    label: "Spotify",      auto: false, search: (q) => buildUrl(["open", "spotify", "com"], "/search/") + q },
     { clave: "APPLE",      label: "Apple Music",  auto: true,  search: (q) => buildUrl(["music", "apple", "com"], "/ar/search?term=") + q },
     { clave: "DEEZER",     label: "Deezer",       auto: true,  search: (q) => buildUrl(["www", "deezer", "com"], "/search/") + q },
     { clave: "BANDCAMP",   label: "Bandcamp",     auto: true,  search: (q) => buildUrl(["bandcamp", "com"], "/search?q=") + q },
-    { clave: "TIDAL",      label: "Tidal",        auto: true,  search: (q) => buildUrl(["listen", "tidal", "com"], "/search?q=") + q },
-    { clave: "SOUNDCLOUD", label: "SoundCloud",   auto: true,  search: (q) => buildUrl(["soundcloud", "com"], "/search?q=") + q },
-    { clave: "AMAZON",     label: "Amazon Music", auto: true,  search: (q) => buildUrl(["music", "amazon", "com"], "/search/") + q },
+    { clave: "TIDAL",      label: "Tidal",        auto: false, search: (q) => buildUrl(["listen", "tidal", "com"], "/search?q=") + q },
+    { clave: "SOUNDCLOUD", label: "SoundCloud",   auto: false, search: (q) => buildUrl(["soundcloud", "com"], "/search?q=") + q },
+    { clave: "AMAZON",     label: "Amazon Music", auto: false, search: (q) => buildUrl(["music", "amazon", "com"], "/search/") + q },
     { clave: "ANGHAMI",    label: "Anghami",      auto: false, search: (q) => buildUrl(["play", "anghami", "com"], "/search/") + q }
   ];
 
@@ -994,13 +994,7 @@
 
   function resumirDiagnostico(diag) {
     if (!diag || typeof diag !== "object") return "";
-    const nombres = {
-      youtube: "YouTube",
-      deezer: "Deezer",
-      apple: "Apple",
-      bandcamp: "Bandcamp",
-      ia: "IA (Spotify/Tidal/Amazon/SC)"
-    };
+    const nombres = { youtube: "YouTube", deezer: "Deezer", apple: "Apple", bandcamp: "Bandcamp" };
     const notas = [];
     Object.entries(diag).forEach(([k, v]) => {
       const val = String(v || "").trim();
@@ -1693,7 +1687,7 @@
     goStep(2);
   });
 
-  /* -------- Paso 1: Rastreo integral (YouTube + Deezer + Apple + Bandcamp + IA) -------- */
+  /* -------- Paso 1: Rastreo integral (YouTube primero + Deezer + Apple + Bandcamp) -------- */
   $("btnBuscarDisco").addEventListener("click", async () => {
     const btn = $("btnBuscarDisco");
     const titulo = $("inicioTitulo").value.trim();
@@ -1705,7 +1699,7 @@
 
     try {
       btn.disabled = true;
-      setStatus("statusBusqueda", "Buscando en YouTube, Deezer, Apple Music, Bandcamp e IA (Spotify, Tidal, Amazon, SoundCloud)...");
+      setStatus("statusBusqueda", "Buscando en YouTube, Deezer, Apple Music y Bandcamp...");
 
       const res = await apiPost({
         action: "rastrear_disco",
@@ -1997,13 +1991,11 @@
 
     try {
       btn.disabled = true;
-      setStatus("statusEnlaces", "Buscando enlaces en Deezer, Apple Music, Bandcamp, YouTube e IA (Spotify, Tidal, Amazon, SoundCloud)...");
+      setStatus("statusEnlaces", "Buscando enlaces en Deezer, Apple Music, Bandcamp y YouTube...");
       const res = await apiPost({
         action: "rastrear_disco",
         titulo,
         artista,
-        anio: $("anioDisco").value.trim(),
-        temas: tracks.map((t) => (t.titulo || "").trim()).filter(Boolean).slice(0, 4),
         enlaces: enlacesObj,
         soloEnlaces: true
       });
