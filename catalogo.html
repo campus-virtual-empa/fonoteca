@@ -165,7 +165,7 @@
       color: #163a49;
     }
 
-    /* Barra A-Z con scroll horizontal móvil */
+    /* Barra A-Z con scroll horizontal móvil (solo en Intérpretes) */
     .az-bar {
       display: flex;
       gap: 6px;
@@ -739,7 +739,7 @@
       { id: 'guitarra',    nombre: 'Guitarra',    color: '#ebfff9', icono: IK_INST + 'Guitarra.png?updatedAt=1793471748688', keywords: ['guitarra'] },
       { id: 'piano',       nombre: 'Piano',       color: '#e4ebe8', icono: IK_INST + 'Piano.png?updatedAt=1793471747955', keywords: ['piano', 'teclado', 'keytar'] },
       { id: 'violin',      nombre: 'Violín',      color: '#d1ffeb', icono: IK_INST + 'violin.png?updatedAt=1793471748827', keywords: ['violin'] },
-      { id: 'violonchelo', nombre: 'Violonchelo', color: '#b3e3ce', icono: IK_INST + 'Violonchelo.png?updatedAt=1793471748827', keywords: ['violonchelo', 'cello', 'chelo'] },
+      { id: 'violonchelo', nombre: 'Violonchelo', color: '#b3e3ce', icono: IK_INST + 'Violonchelo.png', keywords: ['violonchelo', 'cello', 'chelo'] },
       { id: 'bateria',     nombre: 'Batería',     color: '#f0f0f0', icono: IK_INST + 'Bata_2.png?updatedAt=1793471748739', keywords: ['bateria'] },
       { id: 'percusion',   nombre: 'Percusión',   color: '#f7eded', icono: IK_INST + 'percu.png?updatedAt=1793471748832', keywords: ['percusion', 'bombo', 'cajon', 'conga', 'timbal', 'pandero'] },
       { id: 'vibrafono',   nombre: 'Vibráfono',   color: '#dedede', icono: IK_INST + 'vibrafono.png?updatedAt=1798500591917', keywords: ['vibrafono'] },
@@ -802,6 +802,14 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function compararPorTitulo(a, b) {
+      const ta = String((a && a.titulo) || '').trim();
+      const tb = String((b && b.titulo) || '').trim();
+      const cmp = ta.localeCompare(tb, 'es', { sensitivity: 'base', numeric: true });
+      if (cmp !== 0) return cmp;
+      return (Number(b && b.anio) || 0) - (Number(a && a.anio) || 0);
     }
 
     function textoCoincideTermino(textoNorm, terminoNorm) {
@@ -892,7 +900,7 @@
           ...item,
           instrumentosTexto: Array.from(item.instrumentos).join(' ')
         }))
-        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
 
       estado.instrumentosIdx = INSTRUMENTOS_OFICIALES.map(def => {
         let cantProtagonistas = 0;
@@ -1303,7 +1311,7 @@
         if (!res.ok) throw new Error('No se pudo cargar catalogo.json');
         const data = await res.json();
 
-        estado.discos = Array.isArray(data.discos) ? data.discos : [];
+        estado.discos = Array.isArray(data.discos) ? data.discos.slice().sort(compararPorTitulo) : [];
         estado.personas = data.personas || {};
 
         const iconUrl = (data.config && (data.config.iconoFonoteca || data.config.iconoCampus)) || '';
@@ -1313,7 +1321,6 @@
         }
 
         construirIndices();
-        estado.discos.sort((a, b) => (Number(b.anio) || 0) - (Number(a.anio) || 0));
 
         if (!estado.interpretesIdx.some(i => i.letra === 'A') && estado.interpretesIdx.length) {
           estado.letraActiva = estado.interpretesIdx[0].letra;
