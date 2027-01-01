@@ -961,7 +961,7 @@
           etiqueta: 'Formación EMPA',
           clase: 'sello-formacion',
           texto: TEXTOS_MODAL.FORMACION,
-          catedraArea: '',
+          catedraArea: p.catedraArea || '',
           bioSinopsis: p.bioSinopsis || '',
           enlaceBio: p.enlaceBio || ''
         };
@@ -970,28 +970,36 @@
       return null;
     }
 
+    function esUrlSegura(url) {
+      return /^https?:\/\//i.test(String(url || '').trim());
+    }
+
     function abrirModal(nombre, sello) {
       els.modalTitle.textContent = nombre;
       els.modalText.textContent = sello.texto;
 
-      if (sello.catedraArea) {
-        els.modalDetail.textContent = sello.catedraArea;
+      const detalle = String(sello.catedraArea || '').trim();
+      if (detalle) {
+        els.modalDetail.textContent = detalle;
         els.modalDetail.style.display = 'block';
       } else {
         els.modalDetail.style.display = 'none';
       }
 
-      if (sello.bioSinopsis) {
-        els.modalBio.textContent = sello.bioSinopsis;
+      const bio = String(sello.bioSinopsis || '').trim();
+      if (bio && bio.toUpperCase() !== 'SIN_DATOS') {
+        els.modalBio.textContent = bio;
         els.modalBio.style.display = 'block';
       } else {
         els.modalBio.style.display = 'none';
       }
 
-      if (sello.enlaceBio) {
-        els.modalLink.href = sello.enlaceBio;
+      const enlace = String(sello.enlaceBio || '').trim();
+      if (esUrlSegura(enlace)) {
+        els.modalLink.href = enlace;
         els.modalLink.style.display = 'inline-flex';
       } else {
+        els.modalLink.removeAttribute('href');
         els.modalLink.style.display = 'none';
       }
 
