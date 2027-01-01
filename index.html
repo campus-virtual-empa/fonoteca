@@ -910,7 +910,7 @@
         <a id="campus-brand" class="campus-brand" href="catalogo.html">
           <img
             id="campus-icon"
-            src="https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Generales/Fono_EMPA.png"
+            src=""
             alt="Rocola EMPA"
           >
           <span class="campus-brand-text">
@@ -1000,7 +1000,8 @@
     const GAS_PATH = ["macros", "s", "AKfycbxFWYI9OdE6aNZg7cZlMp17aJ-pN2V0PmgIuCVBoJPXM4Bm3C5_2ENzy7rXwS7RwWIo", "exec"].join("/");
     const API_URL = "https://" + GAS_HOST + "/" + GAS_PATH;
     const DEFAULT_DISCO_ID = "empa0001";
-    const FONOTECA_ICON_URL = "https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Generales/Fono_EMPA.png";
+    const IK_HOST = ["ik", "imagekit", "io"].join(".");
+    const FONOTECA_ICON_URL = "https://" + IK_HOST + "/BiblioDigitalEmpa/Iconos/Generales/Fono_EMPA.png";
     const FONOTECA_LABEL = "Rocola EMPA";
 
     const TEXTOS_MODAL = {
@@ -1200,23 +1201,33 @@
       }
     });
 
+    function isSafeHttpUrl(url) {
+      return /^https?:\/\//i.test(String(url || "").trim());
+    }
+
     function openDocenteModal(interprete, sello) {
       const title = document.getElementById("modal-docente-title");
       const body = document.getElementById("modal-docente-body");
       title.textContent = sello.titulo;
 
       const bio = getBioTexto(interprete);
+      const catedraArea = String(interprete.catedraArea || "").trim();
+      const enlaceBio = String(interprete.enlaceBio || "").trim();
+
       let html = `<p class="docente-nombre">${escapeHtml(interprete.nombre)}</p>`;
       html += `<p>${escapeHtml(sello.texto)}</p>`;
 
-      if (bio && bio !== "SIN_DATOS") {
+      if (bio && bio.toUpperCase() !== "SIN_DATOS") {
         html += `<div class="docente-bio">${escapeHtml(bio)}</div>`;
       }
-      if (interprete.catedraArea) {
-        html += `<p class="docente-meta">Cátedra / Área: ${escapeHtml(interprete.catedraArea)}</p>`;
+      if (catedraArea) {
+        const metaTexto = interprete.vinculo === "DOCENCIA"
+          ? `Cátedra / Área: ${escapeHtml(catedraArea)}`
+          : escapeHtml(catedraArea);
+        html += `<p class="docente-meta">${metaTexto}</p>`;
       }
-      if (interprete.enlaceBio) {
-        html += `<a class="docente-bio-link" href="${escapeHtml(interprete.enlaceBio)}" target="_blank" rel="noopener noreferrer">Algo más...</a>`;
+      if (isSafeHttpUrl(enlaceBio)) {
+        html += `<a class="docente-bio-link" href="${escapeHtml(enlaceBio)}" target="_blank" rel="noopener noreferrer">Algo más...</a>`;
       }
 
       body.innerHTML = html;
